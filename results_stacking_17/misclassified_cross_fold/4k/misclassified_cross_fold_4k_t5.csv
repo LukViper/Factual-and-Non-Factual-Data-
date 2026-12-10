@@ -1,0 +1,298 @@
+size,embedder,method,meta_model,experiment,exchange_ratio,id,claim,true_name,pred_name,label,pred_label,score,n_tokens
+4k,t5,cross_fold_stacking,LDA,E0,0.0,122135,One Direction is a group of guys that performs music together.,non-factual,factual,1,0,0.38234151370968195,11
+4k,t5,cross_fold_stacking,LDA,E0,0.0,28450,Nina Simone received an honorary academic degree.,factual,non-factual,0,1,0.8290883085148915,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,229154,"Zayn Malik was born on January 12th, 1993 in a car.",non-factual,factual,1,0,0.3560414343252789,11
+4k,t5,cross_fold_stacking,LDA,E0,0.0,151697,Tunisia was occupied for eight hundred years by Romans.,factual,non-factual,0,1,0.7680519589081272,9
+4k,t5,cross_fold_stacking,LDA,E0,0.0,74939,The Money in the Bank ladder wrestling match winner for 2012 was John Cena.,factual,non-factual,0,1,0.7067132569067198,14
+4k,t5,cross_fold_stacking,LDA,E0,0.0,171964,Warm Leatherette is by a record producer and by a songwriter.,factual,non-factual,0,1,0.5136983517230944,11
+4k,t5,cross_fold_stacking,LDA,E0,0.0,39255,Lee Child writes thriller novels.,factual,non-factual,0,1,0.7159406919743646,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,64934,Kurt Russell's first movie in the Fast and Furious franchise wasn't released in 2015.,non-factual,factual,1,0,0.12858661930739365,14
+4k,t5,cross_fold_stacking,LDA,E0,0.0,132297,Morgan Freeman is a producer for Lucas Films.,non-factual,factual,1,0,0.4575489370412325,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,220415,Thanos is a character that appeared in an animated television series.,non-factual,factual,1,0,0.3919721671842961,11
+4k,t5,cross_fold_stacking,LDA,E0,0.0,88019,Jamie Oliver has been a host.,factual,non-factual,0,1,0.6703520170159708,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,67396,Vitamin B12 is an chemical compound.,factual,non-factual,0,1,0.5394933276920412,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,112,Julia Louis-Dreyfus has been on television shows.,factual,non-factual,0,1,0.518055366446081,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,127449,Taiwan's high-tech industry plays a central role in the global economy.,factual,non-factual,0,1,0.6869002602137598,11
+4k,t5,cross_fold_stacking,LDA,E0,0.0,146244,Bryan Cranston was directed by Martin Scorsese.,non-factual,factual,1,0,0.2644700267263239,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,99583,Frank Ocean is a thespian.,non-factual,factual,1,0,0.4848381191115402,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,150824,One skydiver is Scott Eastwood.,factual,non-factual,0,1,0.7589744889426888,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,223376,Tim Allen starred as Tim Taylor in Last Man Standing.,non-factual,factual,1,0,0.3512009457123687,10
+4k,t5,cross_fold_stacking,LDA,E0,0.0,211828,Bobby Moore was from England.,non-factual,factual,1,0,0.3811213192251932,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,79380,Tom Hanks received the Nobel Prize.,non-factual,factual,1,0,0.49023473775073545,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,67711,The New York Giants are veterans.,non-factual,factual,1,0,0.33430537010032874,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,115911,Jackfruit is believed to have originated in India and is cultivated.,factual,non-factual,0,1,0.7467366121078934,11
+4k,t5,cross_fold_stacking,LDA,E0,0.0,226237,Gift of the Night Fury stars the voice of an actor whose name is James.,non-factual,factual,1,0,0.29984805238592444,15
+4k,t5,cross_fold_stacking,LDA,E0,0.0,23160,The Greenland shark is known by other names.,factual,non-factual,0,1,0.6582812231309235,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,167268,Demon Days has sold copies in the world.,factual,non-factual,0,1,0.5531138191761666,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,87314,Cry Freedom was shot in Nigeria.,factual,non-factual,0,1,0.7650875767209762,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,187871,Devdas won five National Film Awards in 2004.,non-factual,factual,1,0,0.4744497251107435,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,164759,Anschluss signifies the word joining.,factual,non-factual,0,1,0.5770707608072588,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,32058,Ramona Marquez was married in 2001.,factual,non-factual,0,1,0.6337390545397948,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,211578,Gabourey Sidibe is an American citizen.,non-factual,factual,1,0,0.40171165586094376,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,176708,Tony Bill directed a film written by Alan Ormsby.,factual,non-factual,0,1,0.5258366455979503,9
+4k,t5,cross_fold_stacking,LDA,E0,0.0,151323,Mel Brooks' Blazing Saddles ranks at number 6 on the American Film Institute's list of the top 100 comedy films.,factual,non-factual,0,1,0.5924490147070943,20
+4k,t5,cross_fold_stacking,LDA,E0,0.0,132841,Sean Combs released his debut album on VHS.,non-factual,factual,1,0,0.40439935331087634,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,137052,Bangalore was controlled by a Maharaja.,factual,non-factual,0,1,0.51756650685908,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,96759,Silicon Valley is a technology center.,non-factual,factual,1,0,0.40542372358829404,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,49568,Morgan Freeman is a narrator.,factual,non-factual,0,1,0.5828377516549768,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,132240,SpaceX started private fundraising in 2012.,factual,non-factual,0,1,0.7656527138474801,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,120832,"Telangana shares a 1,100 mile border with Karnataka to the west.",non-factual,factual,1,0,0.32607302165086804,11
+4k,t5,cross_fold_stacking,LDA,E0,0.0,222808,There are coal reserves in Kolyma.,factual,non-factual,0,1,0.5694634984808273,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,148468,Dutch explorers discovered the Australian continent in 1606.,factual,non-factual,0,1,0.6598171771539804,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,213393,Tender Mercies is produced by Bruce Beresford.,non-factual,factual,1,0,0.24522324942510054,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,224824,Black Sabbath was a rock store.,non-factual,factual,1,0,0.3638398195475178,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,129722,Felicity Huffman is Canadian.,factual,non-factual,0,1,0.6731476798700254,4
+4k,t5,cross_fold_stacking,LDA,E0,0.0,28903,Chinese people can be associated with northern China through ancestry.,factual,non-factual,0,1,0.8139333602691787,10
+4k,t5,cross_fold_stacking,LDA,E0,0.0,62546,One country is Slovakia.,factual,non-factual,0,1,0.6006782174660662,4
+4k,t5,cross_fold_stacking,LDA,E0,0.0,71026,Iain Glen is a comedy television actor.,non-factual,factual,1,0,0.42393095305953554,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,157144,Andy Warhol has creations that are highly valuable and collectible.,factual,non-factual,0,1,0.6574766173160612,10
+4k,t5,cross_fold_stacking,LDA,E0,0.0,38533,Heather Graham starred in the movie The Hangover.,factual,non-factual,0,1,0.521534964071103,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,167257,Eight million copies of Demon Days have been sold worldwide.,factual,non-factual,0,1,0.6203368969951597,10
+4k,t5,cross_fold_stacking,LDA,E0,0.0,187290,David Harbour is a spider.,factual,non-factual,0,1,0.7409172112381109,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,113751,Extracorporeal shockwave therapy (ESWT) is a band.,factual,non-factual,0,1,0.5537143551028287,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,192136,Steve Mouzakis was in the cast of a 2015 fantasy drama film.,non-factual,factual,1,0,0.4489313788769305,12
+4k,t5,cross_fold_stacking,LDA,E0,0.0,109812,Atomic Blonde is based on a 2012 movie.,non-factual,factual,1,0,0.382707513947073,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,186687,Summertime (George Gershwin song) is an aria composed in Germany.,non-factual,factual,1,0,0.1896262704929084,10
+4k,t5,cross_fold_stacking,LDA,E0,0.0,20212,Vera Farmiga directed the Conjuring films.,factual,non-factual,0,1,0.6185797996427539,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,175195,Bats are mammals.,factual,non-factual,0,1,0.6286182341769664,3
+4k,t5,cross_fold_stacking,LDA,E0,0.0,86277,Fergie was the female vocalist for The Black Eyed Peas from 1994 to 1998.,factual,non-factual,0,1,0.592241350426105,14
+4k,t5,cross_fold_stacking,LDA,E0,0.0,103355,Julie Christie is a singer.,non-factual,factual,1,0,0.4693834705635246,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,184850,Hungary is bordered by China.,non-factual,factual,1,0,0.4201601823749378,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,150562,Chris Evans was on a television show in the 1960s.,non-factual,factual,1,0,0.337341823617833,10
+4k,t5,cross_fold_stacking,LDA,E0,0.0,88967,Serbia is a county.,factual,non-factual,0,1,0.6329223471626426,4
+4k,t5,cross_fold_stacking,LDA,E0,0.0,14219,Slovakia joined the Eurozone in 2009.,factual,non-factual,0,1,0.7588788011935153,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,128563,A high percentage of the people in Azerbaijan are employed.,factual,non-factual,0,1,0.6971283525427548,10
+4k,t5,cross_fold_stacking,LDA,E0,0.0,156658,A Perfect Circle was formed by an American.,factual,non-factual,0,1,0.6331540799063368,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,11548,Jennifer Aniston's mother is deceased.,factual,non-factual,0,1,0.7679400775033013,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,107679,Judi Dench acted in Philomena.,factual,non-factual,0,1,0.54980989343434,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,71708,Ludacris has won an Emmy award.,factual,non-factual,0,1,0.7347236082395641,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,90463,Apollo 11 was launched into space by a Saturn V rocket.,factual,non-factual,0,1,0.6388526148213673,11
+4k,t5,cross_fold_stacking,LDA,E0,0.0,102601,Ellyse Perry is a person.,factual,non-factual,0,1,0.5537111860116755,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,25547,Robert Chase is a political character.,non-factual,factual,1,0,0.4990823867969235,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,111046,John Stewart appeared in several movies.,non-factual,factual,1,0,0.28531761788187143,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,132245,Janet Varney is a director.,non-factual,factual,1,0,0.25530707068677605,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,75040,Taylor Swift was released.,factual,non-factual,0,1,0.6290664561236105,4
+4k,t5,cross_fold_stacking,LDA,E0,0.0,9566,Zootopia is a cafe.,factual,non-factual,0,1,0.6353539901304202,4
+4k,t5,cross_fold_stacking,LDA,E0,0.0,219996,Clementine Chapel has a marble monument that was placed by Emperor Constantine.,factual,non-factual,0,1,0.7547419814652025,12
+4k,t5,cross_fold_stacking,LDA,E0,0.0,16638,Syd Barrett is credited with naming the band Pink Floyd in 1979.,non-factual,factual,1,0,0.34540651114322307,12
+4k,t5,cross_fold_stacking,LDA,E0,0.0,190042,Lily James appeared in the work War & Peace which aired on BBC,factual,non-factual,0,1,0.5764219754108777,13
+4k,t5,cross_fold_stacking,LDA,E0,0.0,110937,The Hundred-Foot Journey (film) stars Aamir Khan.,non-factual,factual,1,0,0.4007076633335164,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,206766,Nick Nolte starred in Breaking Bad.,non-factual,factual,1,0,0.3769650535146394,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,123857,"Howard Stern has sold over one million copies of his books Private Parts, and Miss America.",factual,non-factual,0,1,0.6975492647887745,16
+4k,t5,cross_fold_stacking,LDA,E0,0.0,190808,Philip K. Dick's dystopian alternative history novel The Man in the High Castle inspired a television series adaptation of the same name.,non-factual,factual,1,0,0.3720134724934336,22
+4k,t5,cross_fold_stacking,LDA,E0,0.0,148351,The Crazies is scary.,non-factual,factual,1,0,0.3351880140676428,4
+4k,t5,cross_fold_stacking,LDA,E0,0.0,192411,Francois de Belleforest translated the works of Matteo Bandello into French.,factual,non-factual,0,1,0.6667178386262625,11
+4k,t5,cross_fold_stacking,LDA,E0,0.0,17598,Adele has an album.,factual,non-factual,0,1,0.5996286336134246,4
+4k,t5,cross_fold_stacking,LDA,E0,0.0,188807,The Nashville Songwriters Association International provides education about the local area.,factual,non-factual,0,1,0.5883331213872457,11
+4k,t5,cross_fold_stacking,LDA,E0,0.0,33419,Subhas Chandra Bose was rarely a nationalist.,non-factual,factual,1,0,0.2954322558406704,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,550,Larry Buttrose is the author of Sweet Sentence.,non-factual,factual,1,0,0.34568994188426866,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,42269,Solange Knowles and Hayden Panettiere were costars in a comedy.,non-factual,factual,1,0,0.473982520785225,10
+4k,t5,cross_fold_stacking,LDA,E0,0.0,128003,The Flash is based on a character.,factual,non-factual,0,1,0.5123232787529084,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,64576,Charlie Chaplin was an entertainer.,factual,non-factual,0,1,0.6365935204971954,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,227712,The Contender stars Gary Oldman as James Bond.,non-factual,factual,1,0,0.21144678660251742,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,52273,Gerard Butler was born in a hospital.,non-factual,factual,1,0,0.4502712894612922,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,110888,The Wolf of Wall Street got zero nominations at the Academy Awards in 2014.,non-factual,factual,1,0,0.320406978282971,14
+4k,t5,cross_fold_stacking,LDA,E0,0.0,49798,A Screen Actors Guild award was awarded to Ludacris.,factual,non-factual,0,1,0.6301398762895847,9
+4k,t5,cross_fold_stacking,LDA,E0,0.0,167269,Demon Days has only sold originals.,non-factual,factual,1,0,0.25578830922573487,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,56097,Ready Player One did not win an award from a nonprofit organization.,non-factual,factual,1,0,0.21581154112959222,12
+4k,t5,cross_fold_stacking,LDA,E0,0.0,93290,Adrienne Bailon is a Canadian.,factual,non-factual,0,1,0.6848832069012452,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,157767,Minions was produced by Citizens Bank.,factual,non-factual,0,1,0.747920300321071,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,29615,Octopuses defend themselves against predators.,factual,non-factual,0,1,0.7233510881611066,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,52332,Mike Portnoy was in Metallica.,non-factual,factual,1,0,0.44063467026532804,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,80150,Austria was under occupation until the Maginot Line was dropped in 1955.,non-factual,factual,1,0,0.3088182344700593,12
+4k,t5,cross_fold_stacking,LDA,E0,0.0,24786,Hungarians can be classified into subgroups.,factual,non-factual,0,1,0.5426451223944266,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,135524,Buckingham Palace possesses vibrantly colored scagliola.,factual,non-factual,0,1,0.7500041988706071,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,73122,The Chainsmokers won an MTV Video Music Award.,non-factual,factual,1,0,0.459589165099154,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,81724,Robert Duvall is a singer.,non-factual,factual,1,0,0.28204955245984703,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,63701,Faith Evans acts.,non-factual,factual,1,0,0.4236424164051704,3
+4k,t5,cross_fold_stacking,LDA,E0,0.0,200926,Sade (singer) was formed in Georgia.,non-factual,factual,1,0,0.4683067149112718,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,92066,There are a number of awards claimed by Thandie Newtown.,factual,non-factual,0,1,0.5877009545653769,10
+4k,t5,cross_fold_stacking,LDA,E0,0.0,79061,Nigeria is in the Next Eleven.,factual,non-factual,0,1,0.6983362452295009,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,64345,Patrick Bateman is a real person.,factual,non-factual,0,1,0.5772945236939795,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,72636,Attack the Block was written by a man.,factual,non-factual,0,1,0.5459667580024931,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,199164,To Kill a Mockingbird explores the theme of economic injustice.,factual,non-factual,0,1,0.8326633571603635,10
+4k,t5,cross_fold_stacking,LDA,E0,0.0,174917,50 First Dates is a 2004 British film.,non-factual,factual,1,0,0.26394078660444903,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,202004,David Carradine was involved with substance abuse.,factual,non-factual,0,1,0.6505915040945398,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,36479,Stephen Hawking has a type of ALS.,factual,non-factual,0,1,0.5625414330376665,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,63895,Weightlifting Fairy Kim Bok-joo has Lee Sung-kyung in a principal role.,factual,non-factual,0,1,0.5362058135842726,11
+4k,t5,cross_fold_stacking,LDA,E0,0.0,56246,The Red Army invasion of Georgia aimed to restore the Bolshevik regime.,factual,non-factual,0,1,0.6222271657365952,12
+4k,t5,cross_fold_stacking,LDA,E0,0.0,172830,A major center of fashion is Paris.,factual,non-factual,0,1,0.6185342012170679,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,180740,Saving Private Ryan grossed $481.8 million worldwide with box office and DVD sales.,non-factual,factual,1,0,0.26029947399435494,13
+4k,t5,cross_fold_stacking,LDA,E0,0.0,56531,Al Capone discussed signs of syphilitic dementia.,factual,non-factual,0,1,0.7405248358983965,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,117906,Stevie Ray Vaughn played in Marc Benno's orchestra.,non-factual,factual,1,0,0.4639679235995426,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,197478,Chris O'Dowd appeared in the second season of Girls.,non-factual,factual,1,0,0.3004463207822461,9
+4k,t5,cross_fold_stacking,LDA,E0,0.0,209619,Trolls is based on the Troll dolls created by Thomas Dam in 2014.,non-factual,factual,1,0,0.3317301058523383,13
+4k,t5,cross_fold_stacking,LDA,E0,0.0,108511,Jennifer Aniston's mother is Martha Stewart.,factual,non-factual,0,1,0.7547554064987048,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,149875,Prison Break was made by Paul Scheuring.,non-factual,factual,1,0,0.1658617166976618,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,190860,Love & Friendship has an Australian actor.,non-factual,factual,1,0,0.39990302347701184,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,71547,Stephanie Daley lost the Waldo Salt Screenwriting Award.,factual,non-factual,0,1,0.7301807642059532,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,170503,Evonne Goolagong Cawley was ranked in tennis World No. 1.,factual,non-factual,0,1,0.5509105450588512,10
+4k,t5,cross_fold_stacking,LDA,E0,0.0,59444,Shania Twain is a Canadian songwriter that plays country music.,factual,non-factual,0,1,0.5867798015183443,10
+4k,t5,cross_fold_stacking,LDA,E0,0.0,119457,Patrick Bateman is the hero of the movie American Psycho.,non-factual,factual,1,0,0.41846300194670527,10
+4k,t5,cross_fold_stacking,LDA,E0,0.0,189585,Doctor Zhivago is a creative work.,factual,non-factual,0,1,0.5038220886992822,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,186800,Con Man (web series) is an animated comedy web series.,non-factual,factual,1,0,0.4493092812827527,10
+4k,t5,cross_fold_stacking,LDA,E0,0.0,129246,Roald Dahl's country of origin is in the United Kingdom.,factual,non-factual,0,1,0.5152444983223056,10
+4k,t5,cross_fold_stacking,LDA,E0,0.0,126554,Edward Norton is an activist for environmental causes.,factual,non-factual,0,1,0.7286863126205504,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,209197,Foxcatcher was nominated for Best American Supporting Actor in films.,non-factual,factual,1,0,0.35998156549601723,10
+4k,t5,cross_fold_stacking,LDA,E0,0.0,92101,Dwight Schrute was made for Rainn Wilson to play.,non-factual,factual,1,0,0.24953209669038365,9
+4k,t5,cross_fold_stacking,LDA,E0,0.0,186771,Connie Britton received two award nominations for her television acting work.,factual,non-factual,0,1,0.5172563564254414,11
+4k,t5,cross_fold_stacking,LDA,E0,0.0,87099,Lauren Bacall died.,factual,non-factual,0,1,0.8285056346481156,3
+4k,t5,cross_fold_stacking,LDA,E0,0.0,146801,Keisuke Honda is known for an ability.,factual,non-factual,0,1,0.547148566386057,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,179061,Catherine Tregenna co-wrote Cowbois ac Injans.,factual,non-factual,0,1,0.6788811229773866,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,78163,NASA is supporting space station operations.,factual,non-factual,0,1,0.5799768677915204,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,198114,Young MC is a hip-pop rapper.,non-factual,factual,1,0,0.4458587882406202,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,140105,In 1982 Moses Malone won his second MVP.,factual,non-factual,0,1,0.6763099854092472,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,202853,Beasts of the Southern Wild was suggested at the Academy Awards.,factual,non-factual,0,1,0.5189613685418203,11
+4k,t5,cross_fold_stacking,LDA,E0,0.0,21112,Black Sabbath are often called latecomers to heavy metal music.,non-factual,factual,1,0,0.2522427035077532,10
+4k,t5,cross_fold_stacking,LDA,E0,0.0,3253,Emma Thompson was in The Tall Guy.,factual,non-factual,0,1,0.5719756574608051,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,215375,A German-American fashion model starred in The Host.,factual,non-factual,0,1,0.6968618001273681,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,220710,The principal photography of Split (2016 American film) began in a year.,non-factual,factual,1,0,0.49029135348125796,12
+4k,t5,cross_fold_stacking,LDA,E0,0.0,6829,Ethiopia is officially the Federal Democratic Republic of Ethiopia.,factual,non-factual,0,1,0.732909284927843,9
+4k,t5,cross_fold_stacking,LDA,E0,0.0,128058,Richard Ramirez committed murder.,factual,non-factual,0,1,0.6091693827649629,4
+4k,t5,cross_fold_stacking,LDA,E0,0.0,12743,The Hobbit was nominated for the Carnegie Medal.,factual,non-factual,0,1,0.6973301374336206,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,158666,Priyanka Chopra advocates environmental causes.,factual,non-factual,0,1,0.8005147596154042,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,38219,LeBron James appeared in a film.,factual,non-factual,0,1,0.5699195419875411,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,228739,Harold Ramis was an American citizen.,non-factual,factual,1,0,0.3739938936672813,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,60221,Chris Carter created a show.,factual,non-factual,0,1,0.5907509297845208,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,37883,Warren Casey and Jim Jacobs worked together.,factual,non-factual,0,1,0.5496964705078459,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,82236,Moses Malone was on the Rockets.,factual,non-factual,0,1,0.6161402192165596,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,72708,Bill Gates was born.,factual,non-factual,0,1,0.6293644911646116,4
+4k,t5,cross_fold_stacking,LDA,E0,0.0,95735,24 is a historical fiction film.,non-factual,factual,1,0,0.22668146392487612,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,26124,Indonesia has copper.,factual,non-factual,0,1,0.645789358804842,3
+4k,t5,cross_fold_stacking,LDA,E0,0.0,222822,There are antimony reserves in Kolyma.,factual,non-factual,0,1,0.6100747924674225,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,211463,The Formula (1980 film) is the highest grossing film in 1980.,non-factual,factual,1,0,0.43791845507187976,11
+4k,t5,cross_fold_stacking,LDA,E0,0.0,105339,Chris Hemsworth is known for playing comic book characters.,non-factual,factual,1,0,0.4172836391780302,9
+4k,t5,cross_fold_stacking,LDA,E0,0.0,168802,Limbu language is a Sino-Tibetan language.,factual,non-factual,0,1,0.6104244122647186,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,31029,Anne Frank moved when the Nazis took over Germany.,factual,non-factual,0,1,0.6243043554461878,9
+4k,t5,cross_fold_stacking,LDA,E0,0.0,100488,Future is a U.S. president.,non-factual,factual,1,0,0.33527591824783415,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,178470,Rowan Atkinson stars in a 2017 TV series.,non-factual,factual,1,0,0.40699989690170146,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,19477,The Divergent Series: Allegiant is not science fiction.,non-factual,factual,1,0,0.22303591444303275,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,109658,Nepal is uninhabited.,factual,non-factual,0,1,0.5124554931330485,3
+4k,t5,cross_fold_stacking,LDA,E0,0.0,158409,John II of Portugal was also known as the imperfect king.,factual,non-factual,0,1,0.6748249601348965,11
+4k,t5,cross_fold_stacking,LDA,E0,0.0,150704,Tom Cruise is a person.,factual,non-factual,0,1,0.5032211410305666,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,138091,Trevor Noah hosts The Tonight Show.,factual,non-factual,0,1,0.586268355316791,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,63433,Ellen Pompeo earned 11.5 million dollars in 2015.,factual,non-factual,0,1,0.7766298640206424,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,15763,Fairy Tail's protagonist belongs to a wizards' guild.,factual,non-factual,0,1,0.7392465810588716,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,142915,Marie Curie taught at an underground university.,factual,non-factual,0,1,0.8239972224456611,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,69523,Apocalypse Now is a silent film.,non-factual,factual,1,0,0.13744475401605755,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,74490,Melanie Griffith was cast in Working Girl (1988).,factual,non-factual,0,1,0.5326133832041184,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,49572,Paul Pierce played basketball for the Boston Celtics.,factual,non-factual,0,1,0.6424562227959455,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,165481,The cell is the basic functional unit of all prisons.,non-factual,factual,1,0,0.41011189403301174,10
+4k,t5,cross_fold_stacking,LDA,E0,0.0,35391,Fred Trump was the father of a United States Court of Appeals Judge.,factual,non-factual,0,1,0.5038324785197105,13
+4k,t5,cross_fold_stacking,LDA,E0,0.0,81619,Triple H is a professional baseball player.,non-factual,factual,1,0,0.47555043535109176,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,124445,George VI has a half-daughter named Margaret.,non-factual,factual,1,0,0.46504681234007017,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,32227,Abu Talib ibn Abd al-Muttalib was the leader of an orchestra in Mecca.,factual,non-factual,0,1,0.6949189241294101,13
+4k,t5,cross_fold_stacking,LDA,E0,0.0,88026,Gabrielle Union is in the film industry.,factual,non-factual,0,1,0.648076015683047,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,12837,Muammar Gaddafi rejected Russian socialism.,non-factual,factual,1,0,0.32013683431290413,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,91003,Michael Jackson was tried for breaking parole in 2005.,non-factual,factual,1,0,0.29291939707178755,9
+4k,t5,cross_fold_stacking,LDA,E0,0.0,164776,Tiger Woods participated in 79 PGA Tour events.,non-factual,factual,1,0,0.4751124860699005,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,51983,José María Chacón founded the most populous city in Trinidad and Tobago.,factual,non-factual,0,1,0.5630729030421493,12
+4k,t5,cross_fold_stacking,LDA,E0,0.0,118030,Extraterrestrial life pertains to the paranormal.,factual,non-factual,0,1,0.6905838681819731,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,105133,Bal Gangadhar Tilak practiced law.,factual,non-factual,0,1,0.5709522956606186,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,101931,George Best scored goals nine times.,factual,non-factual,0,1,0.6981022622299472,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,108191,Western Norway was first unified under a single monarch after the Battle of Gettysburg.,non-factual,factual,1,0,0.4742378764021248,14
+4k,t5,cross_fold_stacking,LDA,E0,0.0,60938,Bela Lugosi was Hungarian-American.,factual,non-factual,0,1,0.5343922740160545,4
+4k,t5,cross_fold_stacking,LDA,E0,0.0,172926,Bane was created by Dark Horse Comics.,non-factual,factual,1,0,0.3874002666626096,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,218719,Chris Hemsworth wrote Star Trek.,factual,non-factual,0,1,0.5836413702412458,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,165972,Bad and Boujee was produced by Metro Boomin with a co-producer.,factual,non-factual,0,1,0.6875014624499255,11
+4k,t5,cross_fold_stacking,LDA,E0,0.0,107672,"Heartbreak Ridge was filmed on February 23rd, 1986.",non-factual,factual,1,0,0.17189405937266308,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,106113,Jim Henson founded a company in August 1958.,factual,non-factual,0,1,0.5327013907585018,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,105441,Theodore Roosevelt had perfect health.,factual,non-factual,0,1,0.7125538511471702,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,69214,Jessica Lange is a West End actor.,non-factual,factual,1,0,0.42493898998144375,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,100480,Tokyo is the most densely populous metropolitan area in the world.,non-factual,factual,1,0,0.4921176759166803,11
+4k,t5,cross_fold_stacking,LDA,E0,0.0,227882,"In 1987, Anne Bancroft was alive.",factual,non-factual,0,1,0.5009708138576178,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,172367,The National Security Agency has at least one official responsibility.,non-factual,factual,1,0,0.3588239469963443,10
+4k,t5,cross_fold_stacking,LDA,E0,0.0,129346,Down syndrome was fully described by a scientific article in 1866.,factual,non-factual,0,1,0.7884577509429044,11
+4k,t5,cross_fold_stacking,LDA,E0,0.0,15623,Kamala Harris is a former district attorney.,factual,non-factual,0,1,0.5537104567382574,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,220337,Margaret of Valois spent time imprisoned.,factual,non-factual,0,1,0.6838651810981676,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,84025,Statue of Liberty is an icon of France.,non-factual,factual,1,0,0.48665031984005036,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,222986,The Thénardiers are fake news.,non-factual,factual,1,0,0.3341697464227609,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,113910,Merlin was awoken by Julian Jones.,factual,non-factual,0,1,0.6797402276672363,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,137819,The Cedula of Population was signed by José María Chacón in 1783.,factual,non-factual,0,1,0.6427583984483028,12
+4k,t5,cross_fold_stacking,LDA,E0,0.0,154591,Syd Barrett is a founding member of the band Metallica.,non-factual,factual,1,0,0.4089246603588618,10
+4k,t5,cross_fold_stacking,LDA,E0,0.0,216942,J.J. Abrams directed a film featuring the performance of Karl Urban.,factual,non-factual,0,1,0.5240160491169518,11
+4k,t5,cross_fold_stacking,LDA,E0,0.0,1982,Jake Michie created Merlin.,non-factual,factual,1,0,0.44178793306661895,4
+4k,t5,cross_fold_stacking,LDA,E0,0.0,213032,Marlon Brando was in a film by someone who died in 1993 and he was American.,non-factual,factual,1,0,0.2516504824596935,16
+4k,t5,cross_fold_stacking,LDA,E0,0.0,153968,Bela Lugosi did not portray Count Dracula.,non-factual,factual,1,0,0.12982488326950775,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,154478,Toy Story won a Special Achievement Golden Globe.,factual,non-factual,0,1,0.6711149411099696,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,113478,Injustice 2 was directed by a Warner Bros. employee.,factual,non-factual,0,1,0.5565577774715077,9
+4k,t5,cross_fold_stacking,LDA,E0,0.0,119547,South Korea's alphabet has been used since the 17th century.,factual,non-factual,0,1,0.5120854789023499,10
+4k,t5,cross_fold_stacking,LDA,E0,0.0,107393,Starbucks is Gatorade's parent company.,non-factual,factual,1,0,0.29075730370195446,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,74064,The Land Before Time features several dinosaurs.,factual,non-factual,0,1,0.5039445553617674,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,77299,Animal Farm is part of the Great Books of the Western World selection.,factual,non-factual,0,1,0.5751321609197748,13
+4k,t5,cross_fold_stacking,LDA,E0,0.0,19732,The Martian is a 2015 British romance film.,non-factual,factual,1,0,0.3059376804440299,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,117689,Antarctica is the fifth-largest mango.,non-factual,factual,1,0,0.4354071158230255,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,156546,Lance Armstrong raced in several tournaments in summer 2010.,non-factual,factual,1,0,0.32644864624028735,9
+4k,t5,cross_fold_stacking,LDA,E0,0.0,212912,Marlon Brando was in a film produced by Andrey Zvyagintsev.,non-factual,factual,1,0,0.4204794268452949,10
+4k,t5,cross_fold_stacking,LDA,E0,0.0,109284,Bradley Cooper was rejected for four Academy Awards.,non-factual,factual,1,0,0.31168537837204263,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,105463,"Steven Spielberg's films have been dramas, comedies, and fantasy films.",non-factual,factual,1,0,0.24676147198457374,10
+4k,t5,cross_fold_stacking,LDA,E0,0.0,18092,Rey Mysterio won a WWE event.,factual,non-factual,0,1,0.6129002620358386,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,151176,David Arquette has had several television roles and gained minor fame.,non-factual,factual,1,0,0.4277877857326205,11
+4k,t5,cross_fold_stacking,LDA,E0,0.0,183513,Arnold Schwarzenegger acted in a sword-and-sorcery epic.,factual,non-factual,0,1,0.5090802361726638,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,72212,Wyatt Earp has a sister named James.,non-factual,factual,1,0,0.43115316618653465,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,197107,Paul Wesley starred in Wolf Lake.,factual,non-factual,0,1,0.6052193943416802,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,225539,The 84th Academy Awards' winners included A Separation and The Shore.,factual,non-factual,0,1,0.5684902883340022,11
+4k,t5,cross_fold_stacking,LDA,E0,0.0,185268,Batman: The Killing Joke features Batman as the protagonist and the Joker as the villain.,non-factual,factual,1,0,0.45769262425519497,15
+4k,t5,cross_fold_stacking,LDA,E0,0.0,68592,Buzz Aldrin is a former NASA technician.,factual,non-factual,0,1,0.7946524597741124,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,114539,Marie Curie was a scientist.,factual,non-factual,0,1,0.553569355286757,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,77380,Gucci is a luxury brand.,factual,non-factual,0,1,0.5735173472336754,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,65647,Paul Bettany is married.,factual,non-factual,0,1,0.5215109821360834,4
+4k,t5,cross_fold_stacking,LDA,E0,0.0,118166,The lion has no scientific name.,non-factual,factual,1,0,0.2789737872286097,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,67995,The Ozarks are in the central and southern United States.,non-factual,factual,1,0,0.19714159076750257,10
+4k,t5,cross_fold_stacking,LDA,E0,0.0,132500,Miranda Kerr represented an Australian musician.,non-factual,factual,1,0,0.4635940873513003,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,137258,Daft Punk released their debut album in Russia.,non-factual,factual,1,0,0.4014568442369453,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,63632,Shifty was directed by Eran Creevy.,factual,non-factual,0,1,0.5271611027739831,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,140845,Game of Thrones is a kitchen sink drama television series.,non-factual,factual,1,0,0.2253881609359121,10
+4k,t5,cross_fold_stacking,LDA,E0,0.0,192332,Hubert Humphrey was the Democratic Majority Whip from 1962 to 1968.,non-factual,factual,1,0,0.2715279136416754,11
+4k,t5,cross_fold_stacking,LDA,E0,0.0,33512,Anna Kendrick played a role in Pitch Perfect.,factual,non-factual,0,1,0.6042432950381855,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,47833,Christianity spread to India.,factual,non-factual,0,1,0.7159901416191897,4
+4k,t5,cross_fold_stacking,LDA,E0,0.0,170354,Juris Doctor is earned by completing law school in at least one common law country.,factual,non-factual,0,1,0.5762977992050755,15
+4k,t5,cross_fold_stacking,LDA,E0,0.0,167038,South Park has been defunct since at least 2000.,factual,non-factual,0,1,0.5421707629387671,9
+4k,t5,cross_fold_stacking,LDA,E0,0.0,203948,Laura Linney was in Love Actually.,factual,non-factual,0,1,0.5502225893625593,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,53203,Ratatouille was produced by Pixar Animation Studios.,factual,non-factual,0,1,0.5422801622342226,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,82490,Saif Ali Khan worked with a director.,factual,non-factual,0,1,0.587089164487215,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,14741,Season 15 of Family Guy was created in the United States.,non-factual,factual,1,0,0.2663656267549493,11
+4k,t5,cross_fold_stacking,LDA,E0,0.0,173295,Wynonna Judd's birth name is Christina Clair Ciminella which came from her stepfather.,non-factual,factual,1,0,0.4057770076601482,13
+4k,t5,cross_fold_stacking,LDA,E0,0.0,91697,Chris Pine appeared in an airport.,factual,non-factual,0,1,0.6763092225627277,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,184714,Randall Flagg has been portrayed by Jamey Sheridan.,non-factual,factual,1,0,0.1750756975512927,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,95878,The United States played sport in the Vietnam War.,non-factual,factual,1,0,0.4897245092387684,9
+4k,t5,cross_fold_stacking,LDA,E0,0.0,176679,42 is an American film shot in Alabama.,non-factual,factual,1,0,0.23685115758514824,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,49824,Lockheed Martin F-22 Raptor is considered critical by the Russians.,non-factual,factual,1,0,0.4623285133348873,10
+4k,t5,cross_fold_stacking,LDA,E0,0.0,114280,Michelle Williams (singer) starred in an American musical.,factual,non-factual,0,1,0.5837031432026879,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,152536,"Some spider species build communal webs that house anywhere from a few to 50,000 individuals.",factual,non-factual,0,1,0.773395279707139,15
+4k,t5,cross_fold_stacking,LDA,E0,0.0,82481,Amoxicillin can be received by injection.,factual,non-factual,0,1,0.687079250050009,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,136103,Demi Moore appeared on General Hospital.,factual,non-factual,0,1,0.5581964953004821,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,188001,Sicario (2015 film) was nominated for Best Cinematography at the Oscars.,non-factual,factual,1,0,0.3521979196934392,11
+4k,t5,cross_fold_stacking,LDA,E0,0.0,138101,Donnie Wahlberg is a playwright.,non-factual,factual,1,0,0.33971200181075534,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,93640,The theory describing cells was first developed in 1839 by Matthias Schleiden.,factual,non-factual,0,1,0.6102587558702354,12
+4k,t5,cross_fold_stacking,LDA,E0,0.0,207241,Miley Cyrus cultivated a mature image in 2004.,factual,non-factual,0,1,0.741000464802263,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,22342,Rebecca Hall was nominated for a Golden Globe.,factual,non-factual,0,1,0.6884232256497278,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,17216,Malcolm Young co-founded AC/DC in 1993.,factual,non-factual,0,1,0.6244021934392954,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,178468,Rowan Atkinson plays a detective in a show.,non-factual,factual,1,0,0.3504656307919434,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,226415,Perry Saturn used to wrestle.,factual,non-factual,0,1,0.7308715973471279,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,224451,Will Ferrell received Academy Award nominations.,non-factual,factual,1,0,0.47171300188628457,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,84226,Peggy Sue Got Married starred a British film and stage actress.,non-factual,factual,1,0,0.26363994558542314,11
+4k,t5,cross_fold_stacking,LDA,E0,0.0,147849,Muammar Gaddafi was not praised for supporting Arab and African unity.,non-factual,factual,1,0,0.35127182239376836,11
+4k,t5,cross_fold_stacking,LDA,E0,0.0,194946,The first Ku Klux Klan flourished in the United States.,factual,non-factual,0,1,0.6744971797499046,10
+4k,t5,cross_fold_stacking,LDA,E0,0.0,103218,Gujarat is completely landlocked.,factual,non-factual,0,1,0.525211286756024,4
+4k,t5,cross_fold_stacking,LDA,E0,0.0,11702,Foo Fighters have eight rock albums.,factual,non-factual,0,1,0.6364656838648478,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,120429,David Mazouz was killed in 2001.,factual,non-factual,0,1,0.6546225013415681,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,210931,Gabrielle Union is in Deliver Us from Eva.,factual,non-factual,0,1,0.5789246053191299,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,189607,Try is the second song from Pink's album.,non-factual,factual,1,0,0.2319666292281337,8
+4k,t5,cross_fold_stacking,LDA,E0,0.0,19059,Jerry Seinfeld was in the sitcom Friends.,non-factual,factual,1,0,0.3204892219426969,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,198791,The final episode of The Blacklist was directed by Joe Carnahan.,non-factual,factual,1,0,0.4494216740881657,11
+4k,t5,cross_fold_stacking,LDA,E0,0.0,217657,Love Aaj Kal is produced by George R.R. Martin.,non-factual,factual,1,0,0.40394257366604636,9
+4k,t5,cross_fold_stacking,LDA,E0,0.0,176253,Thirteen Reasons Why is published by American author RazorBill.,non-factual,factual,1,0,0.3287957502238303,9
+4k,t5,cross_fold_stacking,LDA,E0,0.0,169103,"Nick Kroll has a supporting role in the movie I Love You, Man alongside Paul Rudd.",non-factual,factual,1,0,0.3040826940413913,16
+4k,t5,cross_fold_stacking,LDA,E0,0.0,52612,"In the 90s, Snoop Dogg was called Snoop Doggy Dogg.",non-factual,factual,1,0,0.40135446180687007,10
+4k,t5,cross_fold_stacking,LDA,E0,0.0,200332,Anna Kendrick made her film debut in a musical comedy.,factual,non-factual,0,1,0.7226380055816308,10
+4k,t5,cross_fold_stacking,LDA,E0,0.0,7160,Denzel Washington was born in France.,non-factual,factual,1,0,0.3621567985512715,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,170696,Lisbon has a population size of 5.,factual,non-factual,0,1,0.7366659101119636,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,48750,System of a Down has sold millions of records.,factual,non-factual,0,1,0.5438506916378383,9
+4k,t5,cross_fold_stacking,LDA,E0,0.0,23071,Rumi's works are read across Greater Iran and the Persian-speaking world.,factual,non-factual,0,1,0.5918576167979716,11
+4k,t5,cross_fold_stacking,LDA,E0,0.0,224651,William R. Tolbert Jr. was killed in a coup d'état.,factual,non-factual,0,1,0.6932703345435779,10
+4k,t5,cross_fold_stacking,LDA,E0,0.0,167082,Anne Hathaway played in Rachel Getting Married.,factual,non-factual,0,1,0.7076624601719561,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,149755,Shawn Mendes is an actor.,non-factual,factual,1,0,0.17403691501284152,5
+4k,t5,cross_fold_stacking,LDA,E0,0.0,2508,David Carradine was in Kung Fu.,factual,non-factual,0,1,0.7732138952653906,6
+4k,t5,cross_fold_stacking,LDA,E0,0.0,79676,Catching Fire is set in a cabin.,non-factual,factual,1,0,0.44284727589969825,7
+4k,t5,cross_fold_stacking,LDA,E0,0.0,65089,On the 6 was considered less daring than J.Lo.,factual,non-factual,0,1,0.5757659705993743,9

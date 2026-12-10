@@ -1,0 +1,7 @@
+{
+    "model": "all-MiniLM-L6-v2",
+    "embedding_dimension": 384,
+    "normalized": true,
+    "source_file": "converted_dataset.csv",
+    "number_of_records": 145449
+}

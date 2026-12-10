@@ -1,0 +1,138 @@
+\begin{thebibliography}{20}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Aly et~al.(2021)Aly, Guo, Schlichtkrull, Thorne, Vlachos,
+  Christodoulopoulos, Cocarascu, and Mittal]{aly2021feverous}
+Rami Aly, Zhijiang Guo, Michael Schlichtkrull, James Thorne, Andreas Vlachos,
+  Christos Christodoulopoulos, Oana Cocarascu, and Arpit Mittal.
+\newblock {FEVEROUS}: Fact extraction and {VER}ification over unstructured and
+  structured information.
+\newblock In \emph{Proceedings of NeurIPS Datasets and Benchmarks}, 2021.
+
+\bibitem[Augenstein et~al.(2019)Augenstein, Lioma, Wang, Chaves~Lima, Hansen,
+  Hansen, and Simonsen]{augenstein2019multifc}
+Isabelle Augenstein, Christina Lioma, Dongsheng Wang, Lucas Chaves~Lima, Casper
+  Hansen, Christian Hansen, and Jakob~Grue Simonsen.
+\newblock {MultiFC}: A real-world multi-domain dataset for evidence-based fact
+  checking of claims.
+\newblock In \emph{Proceedings of EMNLP-IJCNLP}, pages 4685--4697, 2019.
+
+\bibitem[Devlin et~al.(2019)Devlin, Chang, Lee, and Toutanova]{devlin2019bert}
+Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova.
+\newblock {BERT}: Pre-training of deep bidirectional transformers for language
+  understanding.
+\newblock In \emph{Proceedings of NAACL-HLT}, pages 4171--4186, 2019.
+
+\bibitem[Diggelmann et~al.(2020)Diggelmann, Boyd-Graber, Bulian, Ciaramita, and
+  Leippold]{diggelmann2020climatefever}
+Thomas Diggelmann, Jordan Boyd-Graber, Jannis Bulian, Massimiliano Ciaramita,
+  and Markus Leippold.
+\newblock {CLIMATE}-{FEVER}: A dataset for verification of real-world climate
+  claims.
+\newblock In \emph{Proceedings of the NeurIPS Workshop}, 2020.
+
+\bibitem[Gupta and Srikumar(2021)]{gupta2021xfact}
+Ashim Gupta and Vivek Srikumar.
+\newblock {X-FACT}: A new benchmark dataset for multilingual fact checking.
+\newblock In \emph{Proceedings of ACL-IJCNLP}, pages 675--682, 2021.
+
+\bibitem[Jiang et~al.(2020)Jiang, Bordia, Zhong, Dua, Georges, and
+  Gardner]{jiang2020hover}
+Yichen Jiang, Shikha Bordia, Zheng Zhong, Dheeru Dua, Bill Georges, and Matt
+  Gardner.
+\newblock {HoVer}: A dataset for many-hop fact extraction and claim
+  verification.
+\newblock In \emph{Findings of EMNLP}, pages 3441--3450, 2020.
+
+\bibitem[Kumari(2021)]{kumari2021nofake}
+R.~Kumari.
+\newblock {NoFake} at {CheckThat}! 2021: Fake news detection using {BERT}.
+\newblock In \emph{CLEF (Working Notes)}, 2021.
+
+\bibitem[Lin and et~al.(2024)]{lin2024cfever}
+Ying-Jia Lin and et~al.
+\newblock {CFEVER}: A {C}hinese fact extraction and {VER}ification dataset.
+\newblock In \emph{Proceedings of ACL}, 2024.
+
+\bibitem[Liu et~al.(2019)Liu, Ott, Goyal, Du, Joshi, Chen, Levy, Lewis,
+  Zettlemoyer, and Stoyanov]{liu2019roberta}
+Yinhan Liu, Myle Ott, Naman Goyal, Jingfei Du, Mandar Joshi, Danqi Chen, Omer
+  Levy, Mike Lewis, Luke Zettlemoyer, and Veselin Stoyanov.
+\newblock {RoBERTa}: A robustly optimized {BERT} pretraining approach.
+\newblock 2019.
+
+\bibitem[Monti et~al.(2019)Monti, Frasca, Eynard, Mannion, and
+  Bronstein]{monti2019geometric}
+Federico Monti, Fabrizio Frasca, Davide Eynard, Damon Mannion, and Michael~M.
+  Bronstein.
+\newblock Fake news detection on social media using geometric deep learning.
+\newblock \emph{arXiv preprint arXiv:1902.06673}, 2019.
+
+\bibitem[Murayama(2021)]{murayama2021survey}
+Taichi Murayama.
+\newblock Dataset of fake news detection and fact verification: A survey.
+\newblock \emph{arXiv preprint arXiv:2111.03299}, 2021.
+
+\bibitem[Nguyen et~al.(2020)Nguyen, Sugiyama, Nakov, and Kan]{shu2019fang}
+Van-Hoang Nguyen, Kazunari Sugiyama, Preslav Nakov, and Min-Yen Kan.
+\newblock {FANG}: Leveraging social context for fake news detection using graph
+  representation.
+\newblock In \emph{Proceedings of CIKM}, 2020.
+
+\bibitem[Ni et~al.(2021)Ni, {\'A}brego, Constant, Ma, Hall, Cer, and
+  Yang]{ni2021sentencet5}
+Jianmo Ni, Gustavo~Hern{\'a}ndez {\'A}brego, Noah Constant, Ji~Ma, Keith~B.
+  Hall, Daniel Cer, and Yinfei Yang.
+\newblock Sentence-{T5}: Scalable sentence encoders from pre-trained
+  text-to-text models.
+\newblock \emph{arXiv preprint arXiv:2108.08877}, 2021.
+
+\bibitem[Reimers and Gurevych(2019)]{reimers2019sentencebert}
+Nils Reimers and Iryna Gurevych.
+\newblock Sentence-{BERT}: Sentence embeddings using {S}iamese {BERT}-networks.
+\newblock In \emph{Proceedings of EMNLP-IJCNLP}, pages 3982--3992, 2019.
+
+\bibitem[Schlichtkrull et~al.(2023)Schlichtkrull, Guo, and
+  Vlachos]{schlichtkrull2023averitec}
+Michael Schlichtkrull, Zhijiang Guo, and Andreas Vlachos.
+\newblock {AVeriTeC}: A dataset for real-world claim verification with evidence
+  from the web.
+\newblock In \emph{Proceedings of NeurIPS Datasets and Benchmarks}, 2023.
+
+\bibitem[Schuster et~al.(2019)Schuster, Shah, Yeo, Roberto Filizzola~Ortiz,
+  Santus, and Barzilay]{schuster2019towards}
+Tal Schuster, Darsh Shah, Yun Jie~Serene Yeo, Daniel Roberto Filizzola~Ortiz,
+  Enrico Santus, and Regina Barzilay.
+\newblock Towards debiasing fact verification models.
+\newblock In \emph{Proceedings of EMNLP-IJCNLP}, pages 3419--3425, 2019.
+
+\bibitem[Thorne et~al.(2018)Thorne, Vlachos, Christodoulopoulos, and
+  Mittal]{thorne2018fever}
+James Thorne, Andreas Vlachos, Christos Christodoulopoulos, and Arpit Mittal.
+\newblock {FEVER}: a large-scale dataset for fact extraction and
+  {VER}ification.
+\newblock In \emph{Proceedings of NAACL-HLT}, pages 809--819, 2018.
+
+\bibitem[Wadden et~al.(2020)Wadden, Lin, Lo, Wang, van Zuylen, Cohan, and
+  Hajishirzi]{wadden2020scifact}
+David Wadden, Shanchuan Lin, Kyle Lo, Lucy~Lu Wang, Madeleine van Zuylen, Arman
+  Cohan, and Hannaneh Hajishirzi.
+\newblock Fact or fiction: Verifying scientific claims.
+\newblock In \emph{Proceedings of EMNLP}, pages 7534--7550, 2020.
+
+\bibitem[Wang(2017)]{wang2017liar}
+William~Yang Wang.
+\newblock ``{Liar}, {Liar} pants on fire'': A new benchmark dataset for fake
+  news detection.
+\newblock In \emph{Proceedings of ACL}, pages 422--426, 2017.
+
+\bibitem[Wolpert(1992)]{wolpert1992stacked}
+David~H. Wolpert.
+\newblock Stacked generalization.
+\newblock \emph{Neural Networks}, 5\penalty0 (2):\penalty0 241--259, 1992.
+
+\end{thebibliography}

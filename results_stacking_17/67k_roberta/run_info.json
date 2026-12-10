@@ -1,7 +1,7 @@
 {
   "size": "67k",
   "embedder": "roberta",
-  "feature_name": "roberta (disk cache)",
+  "feature_name": "RoBERTa",
   "n_dev": 53707,
   "n_holdout": 13427,
   "X_dev_shape": "(53707, 768)",

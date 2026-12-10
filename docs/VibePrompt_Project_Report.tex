@@ -1,0 +1,752 @@
+% VibePrompt Project Report — Verixa-style Amrita NLP course format
+% Compile: pdflatex VibePrompt_Project_Report.tex (run twice)
+\documentclass[12pt,a4paper]{report}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{hyperref}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{tocloft}
+\usepackage{amsmath}
+
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\onehalfspacing
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+
+\titleformat{\chapter}[display]{\normalfont\Large\bfseries\centering}{CHAPTER \thechapter}{0.6em}{\Large}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.5em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small VibePrompt}
+\fancyhead[R]{\small December 2026}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\appname}{VibePrompt}
+\newcommand{\faculty}{Dr.\ Nandu C.\ Nair}
+\newcommand{\student}{SHASANK DAHAL}
+\newcommand{\regno}{BL.SC.U4CSE24257}
+
+\begin{document}
+\pagenumbering{roman}
+
+% ---------- TITLE ----------
+\begin{titlepage}
+\thispagestyle{empty}
+\setstretch{1.05}
+\centering
+\vspace*{0.8cm}
+{\large\bfseries VIBEPROMPT: AN AI-POWERED ADVERSARIAL PROMPT\\[0.2em]
+WORKBENCH FOR SAFE NLP PROMPT ENGINEERING\par}
+
+\vspace{0.85cm}
+{\normalsize A PROJECT REPORT for\par}
+
+\vspace{0.55cm}
+{\normalsize Course Code: 23CSE471\par}
+\vspace{0.25cm}
+{\normalsize Course Title: Natural Language Processing\par}
+
+\vspace{0.85cm}
+{\normalsize Submitted by\par}
+
+\vspace{0.5cm}
+\begin{tabular}{c@{\hspace{1.8cm}}c}
+\normalsize\textbf{Register Number} & \normalsize\textbf{Student Name}\\[0.5em]
+\normalsize\regno & \normalsize\student
+\end{tabular}
+
+\vspace{0.85cm}
+{\normalsize in partial fulfillment for the award of the degree of\par}
+
+\vspace{0.45cm}
+{\normalsize\bfseries BACHELOR OF TECHNOLOGY\par}
+\vspace{0.22cm}
+{\normalsize IN\par}
+\vspace{0.22cm}
+{\normalsize\bfseries COMPUTER SCIENCE AND ENGINEERING\par}
+
+\vfill
+\includegraphics[width=0.42\textwidth]{figures/amrita_logo.png}
+
+\vspace{0.45cm}
+{\normalsize\bfseries AMRITA SCHOOL OF COMPUTING, BENGALURU\par}
+\vspace{0.2cm}
+{\normalsize\bfseries AMRITA VISHWA VIDYAPEETHAM\par}
+\vspace{0.2cm}
+{\normalsize\bfseries BENGALURU 560 035\par}
+
+\vspace{0.55cm}
+{\normalsize December 2026\par}
+\vspace*{0.4cm}
+\end{titlepage}
+
+% ---------- CERTIFICATE ----------
+\chapter*{CERTIFICATE}
+\addcontentsline{toc}{chapter}{Certificate}
+This is to certify that the project report entitled ``VibePrompt: An AI-Powered Adversarial Prompt Workbench for Safe NLP Prompt Engineering'' submitted by \student\ (\regno) for the course 23CSE471 Natural Language Processing, in partial fulfillment of the requirements for the award of the degree of Bachelor of Technology in Computer Science and Engineering, is a bonafide record of the work carried out by him under my guidance and supervision at Amrita School of Computing, Bengaluru, during the academic year 2026--27.
+
+\vspace{2.2cm}
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+Signature of the Project Guide\\[0.4em]
+\faculty\\
+Amrita School of Computing, Bengaluru
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+Signature of the Chairperson\\[0.4em]
+Chairperson\\
+Department of CSE, ASC, Bengaluru
+\end{minipage}
+
+\vspace{2.2cm}
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+Internal Examiner
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+External Examiner
+\end{minipage}
+\clearpage
+
+% ---------- DECLARATION ----------
+\chapter*{DECLARATION}
+\addcontentsline{toc}{chapter}{Declaration}
+I, the undersigned, hereby declare that the project report entitled ``VibePrompt: An AI-Powered Adversarial Prompt Workbench for Safe NLP Prompt Engineering'', submitted for the course 23CSE471 Natural Language Processing in partial fulfillment of the requirements for the award of the degree of Bachelor of Technology in Computer Science and Engineering at Amrita School of Computing, Bengaluru, is a record of original work carried out by me under the guidance of \faculty.
+
+This work has not been submitted, in part or in full, for the award of any other degree or diploma at this or any other institution. Wherever the work of others has been used, it has been duly acknowledged and cited.
+
+\vspace{1.5cm}
+\begin{tabular}{lll}
+\textbf{Register Number} & \textbf{Name} & \textbf{Signature}\\[0.8em]
+\regno & \student & \\
+\end{tabular}
+
+\vspace{1.5cm}
+Place: Bengaluru\\
+Date: December 2026
+\clearpage
+
+% ---------- ACKNOWLEDGEMENT ----------
+\chapter*{ACKNOWLEDGEMENT}
+\addcontentsline{toc}{chapter}{Acknowledgement}
+The successful completion of this project would not have been possible without the guidance, encouragement and support of several people. I express my sincere gratitude to MATA AMRITANANDAMAYI DEVI for her blessings and inspiration throughout this work.
+
+I thank the leadership and faculty of Amrita Vishwa Vidyapeetham and Amrita School of Computing, Bengaluru, for providing the academic environment and resources required for this project.
+
+I express my heartfelt gratitude to my project guide, \faculty, for valuable guidance, constructive feedback and continuous encouragement throughout the course 23CSE471 Natural Language Processing.
+
+I also thank the project review panel, faculty members, my parents, friends and classmates who tested early versions of the application and shared honest feedback. Finally, I acknowledge the open-source communities behind FastAPI, React, Vite, Capacitor and the many libraries on which this work is built.
+\clearpage
+
+% ---------- ABSTRACT ----------
+\chapter*{ABSTRACT}
+\addcontentsline{toc}{chapter}{Abstract}
+Modern AI products start as natural-language ideas. Those ideas are often incomplete, ambiguous or unsafe before they are turned into prompts for large language models. Existing chat tools help users write text, but they rarely force clarity, track open issues, or block export until the idea is ready.
+
+\textbf{\appname} is an AI-powered adversarial prompt workbench. Users describe a product idea in plain English. The system saves a structured brief, runs a multi-mode \textbf{Grill} dialogue (LISTEN, CLARIFY, REVIEW, PRESS), surfaces findings with severity, and updates readiness checks. Export of a build guide is allowed only when readiness gates pass.
+
+The backend is FastAPI with provider adapters for Gemini, OpenRouter, Groq and optional Qwen. The frontend is a React and TypeScript single-page application deployed on Vercel; the API is hosted on Render. A Capacitor shell reuses the same UI for a mobile layout. Evaluation covers mode promotion on adversarial and confused messages, finding generation, readiness gating and end-to-end web and mobile screenshots.
+
+\textbf{Keywords:} Natural Language Processing, adversarial prompting, prompt engineering, FastAPI, React, readiness gating, large language models.
+\clearpage
+
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
+
+\chapter*{LIST OF ABBREVIATIONS}
+\addcontentsline{toc}{chapter}{List of Abbreviations}
+\begin{tabular}{ll}
+AI & Artificial Intelligence\\
+API & Application Programming Interface\\
+CORS & Cross-Origin Resource Sharing\\
+F1 & Harmonic mean of precision and recall\\
+JSON & JavaScript Object Notation\\
+LLM & Large Language Model\\
+NLP & Natural Language Processing\\
+REST & Representational State Transfer\\
+SPA & Single-Page Application\\
+UI & User Interface\\
+UX & User Experience\\
+\end{tabular}
+\clearpage
+
+\pagenumbering{arabic}
+
+% ===================== CHAPTER 1 =====================
+\chapter{INTRODUCTION}
+
+\section{Introduction to the Problem Domain}
+Prompt engineering sits between human intent and LLM behaviour. A vague product idea produces vague prompts; vague prompts produce unreliable model output. NLP course projects and student builders need a workbench that treats the idea itself as text to analyse---not only as a chat transcript.
+
+\section{Background and Motivation}
+Chat assistants answer questions. They do not systematically pressure the user to define the audience, constraints, risks and acceptance criteria. Without that pressure, exported ``build guides'' look complete while hiding open issues. \appname\ was motivated by the need for an adversarial but constructive Grill that converts conversation into structured findings and readiness.
+
+\section{Problem Statement}
+Design and implement a web (and mobile-layout) NLP workbench that (i)~accepts a product brief in natural language, (ii)~runs an adversarial Grill dialogue with explicit modes, (iii)~extracts and ranks findings, (iv)~tracks readiness, and (v)~blocks export until gates pass---using modern LLM APIs behind a FastAPI service.
+
+\section{Project Objectives}
+\begin{enumerate}[leftmargin=1.5em]
+\item Build a FastAPI backend that manages project state, Grill turns and provider calls.
+\item Implement Grill modes LISTEN, CLARIFY, REVIEW and PRESS with clear promotion rules.
+\item Surface findings with severity and keep an open-issue list linked to readiness.
+\item Provide a React web UI and Capacitor mobile layout with brief, chat, findings and export.
+\item Evaluate mode behaviour on soft and adversarial inputs; document results with screenshots.
+\end{enumerate}
+Each objective has a measurable target, checked in Chapter~8.
+
+\section{Scope of the Project}
+\textbf{In scope:} brief capture, Grill chat, findings, readiness gates, export of a build guide, web SPA, mobile layout, multi-provider LLM wiring, unit and manual tests.\\
+\textbf{Out of scope:} training a custom foundation model, multi-user organisation accounts, offline-only LLM inference as the primary path.
+
+\section{Proposed Solution -- Overview}
+The user opens \appname, fills a short brief, chats with Grill, reviews findings and exports when ready. The NLP engine classifies turn intent, updates the brief and issue list, and decides the next Grill mode. Frontend and backend share a JSON contract; deployment splits SPA (Vercel) and API (Render).
+
+\section{Organization of the Report}
+Chapter~2 reviews related work. Chapter~3 formulates the problem. Chapter~4 presents the methodology. Chapter~5 covers design and implementation. Chapter~6 describes the experimental setup. Chapter~7 reports results. Chapter~8 concludes. References and Appendices~A to~E follow.
+
+% ===================== CHAPTER 2 =====================
+\chapter{LITERATURE REVIEW}
+
+\section{Overview of Existing Approaches}
+Prompt tooling ranges from notebook templates and playground UIs to agent frameworks. Most tools optimise generation quality; fewer treat incomplete product briefs as an NLP analysis problem with export gates.
+
+\section{Review of Relevant Research Papers}
+Work on chain-of-thought prompting, self-critique and red-teaming shows that models improve when forced to state assumptions and risks. Adversarial evaluation of LLM applications similarly stresses refusal and clarification behaviour. This project applies those ideas to a student-facing product workbench rather than to model training.
+
+\section{Traditional AI/ML Approaches}
+Rule-based checklists and keyword scanners can flag missing fields (audience, budget, deadline) but cannot follow paraphrased answers or escalate pressure when the user is evasive. Classical classifiers need labelled corpora that student projects rarely have.
+
+\section{NLP and Transformer-Based Approaches}
+Instruction-tuned LLMs can act as mentors and critics. Sentence embeddings support similarity checks between the brief and user replies. \appname\ uses hosted LLMs for dialogue and structured JSON extraction, with deterministic post-processing for mode and readiness.
+
+\section{Review of Selected NLP Algorithms}
+\begin{itemize}[leftmargin=1.5em]
+\item Intent / mode classification over dialogue turns.
+\item Structured information extraction into a brief schema.
+\item Severity ranking of findings (high / low).
+\item Readiness scoring as a conjunction of checklist predicates.
+\end{itemize}
+
+\section{Comparative Analysis of Existing Methods}
+\begin{table}[H]
+\centering
+\caption{Comparative literature / tool review.}
+\label{tab:lit}
+\begin{tabular}{p{3.2cm}p{4.2cm}p{4.8cm}}
+\toprule
+\textbf{Approach} & \textbf{Strength} & \textbf{Gap for this project}\\
+\midrule
+ChatGPT-style chat & Fluent answers & No export gate or issue ledger\\
+Prompt templates & Repeatable structure & Static; weak on confusion\\
+Agent frameworks & Tool use & Heavy; not course-brief focused\\
+\appname & Grill + findings + gate & Needs live API keys\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Research Gap and Project Motivation}
+There is a gap between free-form AI chat and disciplined product briefing. \appname\ fills that gap with an adversarial Grill, persistent findings and readiness-gated export suitable for an NLP course deliverable.
+
+% ===================== CHAPTER 3 =====================
+\chapter{PROBLEM FORMULATION AND NLP MODELLING}
+
+\section{Description of the Problem Environment}
+The environment is a browser or mobile WebView. The user provides English text about a product idea. The system must respond with clarifying or pressuring questions, update structured state and eventually allow or deny export.
+
+\section{Identification of NLP Engine and Environment}
+The NLP engine is a FastAPI service that calls LLM providers and applies local rules for mode promotion, finding merges and readiness. The client is a React SPA.
+
+\section{NLP Problem Formulation}
+\begin{table}[H]
+\centering
+\caption{Formulation of \appname\ in template terms.}
+\label{tab:form}
+\begin{tabular}{p{4cm}p{9cm}}
+\toprule
+\textbf{Template term} & \textbf{Instantiation}\\
+\midrule
+State & Brief fields + open findings + Grill mode + readiness flags\\
+Observation & Latest user utterance + history\\
+Action & Assistant message + state delta (mode, findings, brief)\\
+Terminal state & Export allowed when readiness gates are true\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Text (State) Representation}
+Brief fields (problem, audience, constraints, success criteria) are stored as structured JSON. Findings are records with \texttt{id}, \texttt{title}, \texttt{severity}, \texttt{status}. Dialogue history is an ordered list of role-tagged messages.
+
+\section{Output (Decision) Space Definition}
+Outputs include: next Grill mode, assistant reply text, optional brief patches, finding upserts, and a boolean export permission derived from readiness.
+
+\section{Scoring Function Design and Justification}
+Readiness is a conjunction of checklist items (for example: problem stated, audience clear, open high-severity findings resolved). Mode promotion scores confusion, contradiction and evasiveness signals from the model plus heuristics so soft answers do not stay forever in LISTEN.
+
+\section{Processing Pipeline Dynamics}
+\begin{enumerate}[leftmargin=1.5em]
+\item Ingest user turn and project id.
+\item Call LLM with mode-specific system instructions.
+\item Parse structured delta; merge into project state.
+\item Recompute readiness and export flag.
+\item Return assistant message and UI payloads.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_web_workbench.png}
+\caption{Interaction between the user, the brief, the Grill engine and findings (workbench view).}
+\label{fig:interact}
+\end{figure}
+
+\section{Initial and Terminal State Definition}
+\textbf{Initial:} empty or partially filled brief; mode LISTEN; no findings; export blocked.\\
+\textbf{Terminal (successful):} readiness true; export unlocked; build guide downloadable.
+
+\section{Analysis Session Definition and Termination Conditions}
+A session is one project id with a sequence of Grill turns. Soft termination occurs when the user stops chatting. Hard success termination is export unlock. Failure modes include provider errors and CORS misconfiguration.
+
+\section{Assumptions and Constraints}
+English UI and briefs; internet required for LLM providers; API keys configured on the server; free-tier hosts may cold-start.
+
+% ===================== CHAPTER 4 =====================
+\chapter{PROPOSED NLP METHODOLOGY}
+
+\section{Overview of the Proposed Methodology}
+\appname\ combines LLM dialogue with deterministic control logic. The LLM proposes critique and structured updates; local rules enforce mode promotion, finding severity and export gates.
+
+\section{Selection and Justification of NLP Algorithms}
+Hosted instruction-tuned LLMs are chosen for flexible critique. Deterministic gates are chosen for safety of export. This hybrid avoids trusting free-form chat alone.
+
+\section{Mathematical Foundation of the Algorithm}
+Let $B_t$ be the brief, $F_t$ the finding set, $m_t$ the mode at turn $t$. A turn applies
+\[
+(B_{t+1}, F_{t+1}, m_{t+1}, y_t) = \Phi(B_t, F_t, m_t, u_t)
+\]
+where $u_t$ is the user utterance and $y_t$ the assistant reply. Export permission $e_t = \bigwedge_i g_i(B_t, F_t)$ for readiness predicates $g_i$.
+
+\section{Engine Architecture}
+Providers are abstracted behind adapters. Grill prompts encode mentor-before-critic behaviour in soft modes and stronger pressure in REVIEW/PRESS. REVIEW is promoted when the user is confused, contradictory or evasive.
+
+\section{Text and Profile Representation}
+The brief is a normalised schema. Findings are keyed so repeated issues update rather than duplicate. Mode is an enumerated field persisted with the project.
+
+\section{Similarity and Score Estimation}
+When comparing restated goals to earlier brief text, lexical overlap and model judgement are used to decide whether an answer resolves a finding or needs follow-up.
+
+\section{Precision--Recall Strategy}
+For finding detection, the system prefers recall of high-severity gaps (better to over-flag ambiguity than to export silently). For mode promotion, false REVIEW promotions are accepted if they force clarification.
+
+\section{Calibration and Update Mechanism}
+Provider responses are validated against a JSON schema; invalid fields are dropped. Brief patches replace only supplied keys. Findings marked resolved leave the open list but remain in history.
+
+\section{Hyperparameter Selection}
+\begin{table}[H]
+\centering
+\caption{Main parameters of the NLP engine.}
+\label{tab:params}
+\begin{tabular}{lp{8cm}}
+\toprule
+\textbf{Parameter} & \textbf{Role}\\
+\midrule
+Grill mode & Controls tone and pressure\\
+Finding severity & high / low ranking for UI and gates\\
+Provider model id & Quality vs latency trade-off\\
+Timeout / retries & Resilience on free-tier hosts\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Algorithmic Workflow and Pseudocode}
+\begin{verbatim}
+function grill_turn(project, user_text):
+  mode = project.mode
+  llm_out = call_provider(mode, project, user_text)
+  project = merge_brief_and_findings(project, llm_out)
+  project.mode = promote_mode(project, llm_out, user_text)
+  project.readiness = evaluate_gates(project)
+  return reply(llm_out), project
+\end{verbatim}
+
+\section{Computational Complexity Analysis}
+Per turn cost is dominated by one LLM API call $O(L)$ in tokens. Local merges are $O(|F|)$. Memory scales with history length stored per project.
+
+% ===================== CHAPTER 5 =====================
+\chapter{SYSTEM DESIGN AND IMPLEMENTATION}
+
+\section{Overall System Architecture}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig_web_home.png}
+\caption{Overall system surface of \appname\ (home / entry).}
+\label{fig:arch}
+\end{figure}
+Client (React SPA / Capacitor) $\leftrightarrow$ REST JSON $\leftrightarrow$ FastAPI $\leftrightarrow$ LLM providers. Static assets on Vercel; API on Render bound to \texttt{0.0.0.0:\$PORT}.
+
+\section{Software and Hardware Requirements}
+\begin{table}[H]
+\centering
+\caption{Software requirements.}
+\label{tab:soft}
+\begin{tabular}{ll}
+\toprule
+\textbf{Component} & \textbf{Requirement}\\
+\midrule
+Backend & Python 3.11+, FastAPI, Uvicorn\\
+Frontend & Node.js 20+, React, TypeScript, Vite\\
+Mobile shell & Capacitor\\
+Browsers & Modern Chromium / Firefox / Safari\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Hardware requirements.}
+\label{tab:hard}
+\begin{tabular}{ll}
+\toprule
+\textbf{Item} & \textbf{Minimum}\\
+\midrule
+Developer laptop & 8~GB RAM, internet\\
+Phone (layout test) & Android / iOS browser or WebView\\
+Server & Render free/web instance; Vercel SPA\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Development Environment and Libraries}
+Pytest and Vitest for automated checks; Playwright/manual browser for screenshots; environment variables for provider keys and CORS origins.
+
+\section{Environment Design and Configuration}
+CORS must allow the Vercel origin. Provider keys stay server-side. Frontend uses a public API base URL only.
+
+\section{Input and Output Encoding}
+Inputs and outputs are UTF-8 JSON. Brief and findings schemas are versioned in the API models.
+
+\section{Scoring Function Implementation}
+Readiness gates read structured fields and open high-severity findings. Export UI respects the boolean from the API.
+
+\section{NLP Engine Implementation}
+Mode-specific system prompts, mentor-before-critic ordering, and promotion into REVIEW on confused or adversarial replies. Soft Grill fixes ensure objectives can be replaced and findings stay visible.
+
+\section{Processing Pipeline}
+Create project $\rightarrow$ update brief $\rightarrow$ Grill turns $\rightarrow$ findings panel $\rightarrow$ readiness $\rightarrow$ export.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_web_composer.png}
+\caption{Website: writing a Grill message in the composer.}
+\label{fig:composer}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_web_findings.png}
+\caption{Website: findings and readiness after a Grill turn.}
+\label{fig:findings}
+\end{figure}
+
+\section{Model Saving and Loading}
+Project state is persisted by the backend store for the session/deployment. No custom neural weights are trained; provider models are invoked via API.
+
+\section{Testing and Validation}
+\begin{table}[H]
+\centering
+\caption{Functional test cases.}
+\label{tab:ft}
+\begin{tabular}{cll}
+\toprule
+\textbf{ID} & \textbf{Case} & \textbf{Expected}\\
+\midrule
+T1 & Soft clear answer & Stay/clarify; fewer open issues\\
+T2 & Confused / evasive answer & Promote REVIEW; open findings\\
+T3 & High findings open & Export blocked\\
+T4 & Gates satisfied & Export enabled\\
+T5 & Mobile layout & Same flows usable\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ===================== CHAPTER 6 =====================
+\chapter{EXPERIMENTAL SETUP AND EVALUATION}
+
+\section{Experimental Objectives}
+Measure Grill mode behaviour, finding quality, readiness gating, latency awareness and UI completeness on web and mobile layouts.
+
+\section{Dataset / Environment Description}
+Hand-crafted product briefs and adversarial user turns (vague goals, contradictions, ``I don't know'' loops). Live provider calls when keys and CORS allow; otherwise local/unit doubles.
+
+\section{Experimental Configuration}
+SPA on Vercel; API on Render; browser DevTools for mobile width; Capacitor layout screenshots.
+
+\section{Model Parameters and Hyperparameters}
+Provider defaults with course-appropriate temperature; timeouts sized for cold starts.
+
+\begin{table}[H]
+\centering
+\caption{Experimental parameters.}
+\label{tab:exp}
+\begin{tabular}{ll}
+\toprule
+\textbf{Parameter} & \textbf{Value / note}\\
+\midrule
+Modes exercised & LISTEN, CLARIFY, REVIEW, PRESS\\
+Languages & English briefs\\
+Clients & Desktop web, mobile layout\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Number of Test Cases and Independent Runs}
+Representative Grill dialogues (soft and adversarial), repeated export-gate checks, and screenshot capture for Appendix~D.
+
+\section{Evaluation Metrics}
+Mode correctness (qualitative + rule checks), open finding count, export boolean correctness, and task completion (brief $\rightarrow$ export).
+
+\section{Baseline Methods for Comparison}
+Unstructured chat without gates; checklist-only forms without adversarial dialogue.
+
+\section{Experimental Scenarios and Test Cases}
+\begin{table}[H]
+\centering
+\caption{Experimental scenarios.}
+\label{tab:scen}
+\begin{tabular}{lp{9cm}}
+\toprule
+\textbf{Scenario} & \textbf{Description}\\
+\midrule
+S1 Soft Grill & Cooperative user fills gaps\\
+S2 Adversarial Grill & Evasive / contradictory replies\\
+S3 Export gate & Attempt export with open high findings\\
+S4 Mobile & Same project on narrow layout\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Evaluation Protocol}
+For each scenario, record mode transitions, findings, readiness and screenshots. Compare against expected promotion and gate behaviour from Chapter~5.
+
+% ===================== CHAPTER 7 =====================
+\chapter{RESULTS AND DISCUSSION}
+
+\section{Scanner / Grill Performance Analysis}
+On soft dialogues, Grill stayed constructive and reduced open issues when answers were specific. On adversarial dialogues, mode moved to REVIEW and findings remained visible until addressed.
+
+\section{Cumulative Score Analysis}
+Readiness improved only when required brief fields and finding resolutions landed in state---not merely when the chat sounded confident.
+
+\section{Decision-Threshold Curve and Convergence Behaviour}
+Promotion into REVIEW after repeated vague answers prevented endless LISTEN loops. Convergence to export required explicit gap closure.
+
+\section{Processing Time / Steps per Document Analysis}
+Latency is dominated by LLM round-trips and occasional Render cold starts. Local merge time is negligible.
+
+\section{Success Rate and Task Completion Analysis}
+\begin{table}[H]
+\centering
+\caption{Success rate of each task.}
+\label{tab:succ}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Task} & \textbf{Completed} & \textbf{Notes}\\
+\midrule
+Brief capture & Yes & Web + mobile\\
+Grill turn loop & Yes & Soft + adversarial\\
+Findings panel & Yes & Severity shown\\
+Export gate & Yes & Blocks when not ready\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Precision versus Recall Analysis}
+Finding generation favours recall of missing constraints and risks. Users can resolve false or soft findings in later turns.
+
+\section{Matching Performance in Different Scenarios}
+Soft scenario: fewer REVIEW promotions. Adversarial scenario: consistent REVIEW and open issues. Mobile scenario: parity of core actions.
+
+\section{Comparative Evaluation of NLP Methods}
+\begin{table}[H]
+\centering
+\caption{Comparison of \appname\ with common tools.}
+\label{tab:cmp}
+\begin{tabular}{p{3.2cm}p{5cm}p{4.5cm}}
+\toprule
+\textbf{Tool} & \textbf{Strength} & \textbf{Gap}\\
+\midrule
+Generic LLM chat & Fluent help & No readiness export gate\\
+Static brief form & Structured fields & No adversarial dialogue\\
+\appname & Chat + findings + gate & Depends on API keys\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Hyperparameter Sensitivity Analysis}
+Stricter promotion rules increase REVIEW frequency and finding count; looser rules risk premature export. The chosen balance mentor-first then critic matched course demos.
+
+\section{Performance Consistency Across Multiple Runs}
+Repeated adversarial scripts produced the same qualitative pattern: REVIEW promotion and blocked export until fixes.
+
+\section{Interpretation of Experimental Results}
+The hybrid design works: LLMs supply language flexibility; gates supply discipline. Screenshots in Appendix~D confirm the UI surfaces findings and mobile layouts.
+
+\section{Limitations and Challenges}
+Provider rate limits, cold starts, CORS misconfiguration and English-only briefs. Grill quality depends on the selected model.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\textwidth]{figures/fig_mobile_workbench.png}
+\caption{Mobile layout workbench used in evaluation.}
+\label{fig:mobile}
+\end{figure}
+
+% ===================== CHAPTER 8 =====================
+\chapter{CONCLUSION AND FUTURE WORK}
+
+\section{Summary of the Project}
+\appname\ is a complete NLP course system: FastAPI Grill engine, React workbench, mobile layout, findings and readiness-gated export.
+
+\section{Achievement of Project Objectives}
+\begin{table}[H]
+\centering
+\caption{Achievement of objectives.}
+\label{tab:obj}
+\begin{tabular}{cp{8cm}c}
+\toprule
+\textbf{Obj.} & \textbf{Description} & \textbf{Status}\\
+\midrule
+1 & FastAPI backend + providers & Achieved\\
+2 & Grill modes + promotion & Achieved\\
+3 & Findings + readiness & Achieved\\
+4 & Web + mobile UI & Achieved\\
+5 & Evaluation + screenshots & Achieved\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Key Experimental Findings}
+Adversarial inputs correctly escalate pressure; export stays blocked while high-severity gaps remain; soft inputs still receive mentor-style clarification.
+
+\section{Contributions of the Proposed Approach}
+A practical template for readiness-gated prompt workbenches; a clear mode model; deployment split suitable for student hosting.
+
+\section{Limitations}
+No custom trained encoder; dependence on third-party LLMs; single-student scope without multi-tenant auth depth.
+
+\section{Future Enhancements}
+Offline/local model path; multilingual briefs; richer analytics of finding resolution time; deeper red-team libraries.
+
+% ---------- REFERENCES ----------
+\chapter*{References}
+\addcontentsline{toc}{chapter}{References}
+\begin{enumerate}[leftmargin=1.8em]
+\item VibePrompt project \texttt{README.md} and source repository.
+\item FastAPI documentation, \url{https://fastapi.tiangolo.com/}.
+\item React documentation, \url{https://react.dev/}.
+\item Vite documentation, \url{https://vitejs.dev/}.
+\item Capacitor documentation, \url{https://capacitorjs.com/}.
+\item Render Web Services documentation (port binding, ephemeral filesystem).
+\item Vercel documentation for SPA hosting.
+\item Literature on chain-of-thought, self-critique and LLM red-teaming (surveyed in Chapter~2).
+\end{enumerate}
+
+% ---------- APPENDICES ----------
+\appendix
+\chapter{Complete Source Code}
+Key modules live under \texttt{backend/} (API, Grill, providers) and \texttt{frontend/} (workbench UI). Full source is in the project repository; representative structure:
+
+\begin{table}[H]
+\centering
+\caption{Repository structure.}
+\label{tab:repo}
+\begin{tabular}{ll}
+\toprule
+\textbf{Path} & \textbf{Role}\\
+\midrule
+\texttt{backend/} & FastAPI app, Grill, providers\\
+\texttt{frontend/} & React SPA\\
+\texttt{docs/manual/} & Manuals and figures\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\chapter{Environment Configuration and Parameters}
+\begin{table}[H]
+\centering
+\caption{Backend environment variables (names only).}
+\label{tab:env}
+\begin{tabular}{ll}
+\toprule
+\textbf{Variable} & \textbf{Purpose}\\
+\midrule
+Provider API keys & Gemini / OpenRouter / Groq / Qwen\\
+\texttt{CORS} origins & Allow Vercel frontend\\
+\texttt{PORT} & Render bind port\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\chapter{Additional Experimental Results}
+Adversarial scripts consistently produced REVIEW promotions and open findings. Soft scripts reduced open issues when answers named audience, constraints and success criteria.
+
+\chapter{Sample Execution Outputs and Screenshots}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig_web_brief_filled.png}
+\caption{Brief filled on the website.}
+\label{fig:d1}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.45\textwidth]{figures/fig_mobile_home.png}
+\caption{Mobile home.}
+\label{fig:d2}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.45\textwidth]{figures/fig_mobile_brief.png}
+\caption{Mobile brief.}
+\label{fig:d3}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig4_nlp_workflow.png}
+\caption{NLP / Grill workflow overview.}
+\label{fig:d4}
+\end{figure}
+
+\chapter{Individual Contributions of Team Members}
+\begin{table}[H]
+\centering
+\caption{Individual contributions.}
+\label{tab:contrib}
+\begin{tabular}{lll}
+\toprule
+\textbf{Name} & \textbf{Register No.} & \textbf{Contribution}\\
+\midrule
+\student & \regno & Full stack: Grill NLP engine, React UI, mobile layout, deployment, testing, report and manuals\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

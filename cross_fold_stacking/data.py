@@ -1,6 +1,7 @@
 """Dataset loading, balancing, holdout split, and feature building."""
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -114,12 +115,17 @@ def _encode_sentence_transformer(texts: list[str], model_name: str) -> np.ndarra
     import torch
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    try:
+    offline = os.environ.get("HF_HUB_OFFLINE", "0") == "1" or os.environ.get(
+        "TRANSFORMERS_OFFLINE", "0"
+    ) == "1"
+    if offline:
         model = SentenceTransformer(model_name, device=device, local_files_only=True)
-    except TypeError:
-        model = SentenceTransformer(model_name, device=device)
-    except Exception:
-        model = SentenceTransformer(model_name, device=device)
+    else:
+        try:
+            model = SentenceTransformer(model_name, device=device, local_files_only=True)
+        except Exception:
+            print(f"Downloading sentence-transformer '{model_name}'...")
+            model = SentenceTransformer(model_name, device=device)
     return model.encode(
         texts,
         batch_size=64 if "mini" in model_name.lower() else 32,
@@ -130,8 +136,7 @@ def _encode_sentence_transformer(texts: list[str], model_name: str) -> np.ndarra
 
 
 def _load_hf_or_local(preferred: str, local_fallbacks: list[str]) -> str:
-    """Prefer local cache; skip network if HF is blocked (common in this env)."""
-    import os
+    """Prefer local cache; download when online unless offline env is set."""
     from transformers import AutoConfig
 
     offline = os.environ.get("HF_HUB_OFFLINE", "0") == "1" or os.environ.get(
@@ -275,20 +280,32 @@ def _load_or_build_neural_embeddings(
         return _save(emb, "DistilBERT CLS-pool (RoBERTa fallback)")
 
     if embedder == "t5":
-        # Prefer existing bert DistilBERT-mean cache (same vectors when HF blocked)
-        bert_x, bert_ids = _cache_paths("bert", n_all, random_seed)
-        if bert_x.exists() and bert_ids.exists() and np.array_equal(np.load(bert_ids), ids):
-            emb = np.load(bert_x)
-            print(f"Reused BERT/DistilBERT-mean cache for T5 slot: {bert_x.name}")
-            np.save(cache_x, emb)
-            np.save(cache_ids, ids)
-            X_tr, X_te = _scale_split(emb, len(train_df))
-            return X_tr, X_te, "DistilBERT mean-pool (T5 slot; shared with BERT fallback)"
+        # Prefer real Sentence-T5 online; only reuse BERT cache when offline / T5 fails.
+        offline = os.environ.get("HF_HUB_OFFLINE", "0") == "1" or os.environ.get(
+            "TRANSFORMERS_OFFLINE", "0"
+        ) == "1"
+        if offline:
+            bert_x, bert_ids = _cache_paths("bert", n_all, random_seed)
+            if bert_x.exists() and bert_ids.exists() and np.array_equal(np.load(bert_ids), ids):
+                emb = np.load(bert_x)
+                print(f"Offline: reused BERT cache for T5 slot: {bert_x.name}")
+                np.save(cache_x, emb)
+                np.save(cache_ids, ids)
+                X_tr, X_te = _scale_split(emb, len(train_df))
+                return X_tr, X_te, "DistilBERT/BERT cache (T5 offline)"
         try:
             emb = _encode_sentence_transformer(texts, "sentence-transformers/sentence-t5-base")
             return _save(emb, "Sentence-T5")
         except Exception as exc:
-            print(f"NOTE: Sentence-T5 unavailable ({exc.__class__.__name__}); DistilBERT fallback.")
+            print(f"NOTE: Sentence-T5 unavailable ({exc.__class__.__name__}); trying fallbacks.")
+            bert_x, bert_ids = _cache_paths("bert", n_all, random_seed)
+            if bert_x.exists() and bert_ids.exists() and np.array_equal(np.load(bert_ids), ids):
+                emb = np.load(bert_x)
+                print(f"Reused BERT cache for T5 slot: {bert_x.name}")
+                np.save(cache_x, emb)
+                np.save(cache_ids, ids)
+                X_tr, X_te = _scale_split(emb, len(train_df))
+                return X_tr, X_te, "BERT cache (T5 fallback)"
             mid = _load_hf_or_local("sentence-transformers/sentence-t5-base", [LOCAL_BERTISH])
             emb = _encode_transformer(texts, mid, pool="mean")
             return _save(emb, "DistilBERT mean-pool (T5 fallback)", also=["bert"])

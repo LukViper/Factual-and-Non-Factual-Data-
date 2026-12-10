@@ -1,0 +1,305 @@
+% Conference-ready draft (ACL-style two-column).
+% Sources: Paper/ literature surveys; final.md; results_stacking_17/; misclassified_cross_fold/.
+% No fabricated metrics: all empirical numbers are copied from project artifacts.
+%
+% Compile:
+%   pdflatex cross_fold_stacking_fever.tex
+%   bibtex cross_fold_stacking_fever
+%   pdflatex cross_fold_stacking_fever.tex
+%   pdflatex cross_fold_stacking_fever.tex
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{natbib}
+\usepackage{enumitem}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{xspace}
+\usepackage{url}
+
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+
+\title{Cross-Fold Data-Exchange Stacking for Claim-Only\\
+Factual vs.\ Non-Factual Classification on FEVER}
+
+\author{
+  Shasank \and HarshaVardhan \and Ruthvika
+}
+
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Automatic claim verification systems often rely on retrieved evidence, yet many practical settings require a fast \emph{claim-only} judgment of whether a statement is verifiable.
+We study binary claim-only classification on the FEVER training split~\citep{thorne2018fever}: \emph{factual} (Supported $\cup$ Refuted) vs.\ \emph{non-factual} (NotEnoughInfo), without using Wikipedia evidence at inference.
+We compare classical multi-base stacking with a leakage-controlled \textbf{cross-fold data-exchange stacking} procedure that assigns complementary Base/Meta fold roles (F1--F5) and optionally swaps controlled fractions of samples (E0--E3).
+Using five embedders (TF--IDF@500, MiniLM, BERT, RoBERTa, Sentence-T5) and a 17-classifier base suite with top-$K$ validation metas, we evaluate on balanced 4k and 67k subsets with a fixed 80/20 holdout.
+On the 17-suite, Sentence-T5 normal stacking reaches holdout accuracy \textbf{0.6657} (F1 0.6679) on 67k; cross-fold wins \textbf{6/10} head-to-heads by F1 (3/10 by accuracy), with the largest gains on small-data TF--IDF and MiniLM.
+Error analysis of the best cross-fold Sentence-T5 models shows length-related effects on 67k (Mann--Whitney $p{=}6.6{\times}10^{-9}$) and entity-heavy tokens in misclassified claims.
+A dedicated \textbf{Statistical Validation} section is reserved for paired significance testing across methods (to be completed).
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Misinformation detection and fact verification span claim-only classification~\citep{wang2017liar}, Wikipedia evidence pipelines~\citep{thorne2018fever,aly2021feverous}, multi-domain web claims~\citep{augenstein2019multifc}, scientific and climate domains~\citep{wadden2020scifact,diggelmann2020climatefever}, multi-hop reasoning~\citep{jiang2020hover}, and real-web QA evidence~\citep{schlichtkrull2023averitec}.
+A recurring practical need is a \emph{lightweight} claim-only score when retrieval is unavailable or too slow.
+
+We focus on a simplified FEVER setting:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \textbf{Input:} claim text only (evidence unused);
+  \item \textbf{Labels:} factual vs.\ non-factual, mapped from FEVER train counts (factual $=$ Supported$+$Refuted $=$ 109{,}810; non-factual $=$ NEI $=$ 35{,}639);
+  \item \textbf{Data sizes:} balanced 4{,}000 and 67{,}134 claims, each with stratified 80\% development / 20\% holdout.
+\end{itemize}
+
+\paragraph{Contributions.}
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+  \item \textbf{Cross-fold data-exchange stacking:} Base and Meta train on complementary fold roles with optional controlled exchange ratios E0--E3 and out-of-fold (OOF) meta features to limit leakage (\S\ref{sec:method}).
+  \item \textbf{Large empirical comparison:} normal vs.\ cross-fold stacking across five embedders and a 17-classifier base suite (\S\ref{sec:results}).
+  \item \textbf{Error analysis:} per-claim misclassified lists for top cross-fold models and token-length / word-cloud diagnostics (\S\ref{sec:errors}).
+  \item \textbf{Statistical validation (planned):} a reserved section for paired tests and confidence intervals (\S\ref{sec:stats}).
+\end{enumerate}
+
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Foundational datasets and pipelines}
+FEVER~\citep{thorne2018fever} provides 185{,}445 Wikipedia-derived claims with Supported / Refuted / NEI labels and a retrieval$\rightarrow$selection$\rightarrow$RTE pipeline; ignoring evidence correctness yields 50.91\% label accuracy, while the full FEVER score is 31.87\%.
+LIAR~\citep{wang2017liar} is a claim-only six-way PolitiFact benchmark (12{,}836 statements).
+MultiFC~\citep{augenstein2019multifc} targets real multi-domain claims with web evidence ($\sim$34.9k experimental claims).
+FEVEROUS~\citep{aly2021feverous} extends verification to structured and unstructured Wikipedia content; CFEVER~\citep{lin2024cfever} adapts the FEVER paradigm to Chinese.
+
+\subsection{Social context, multilingual, and domain-specialized verification}
+Graph-based social models use propagation structure for early fake-news detection~\citep{monti2019geometric,shu2019fang}.
+X-FACT~\citep{gupta2021xfact} benchmarks multilingual fact checking ($\sim$31k claims, 25 languages).
+SciFact~\citep{wadden2020scifact} and CLIMATE-FEVER~\citep{diggelmann2020climatefever} stress scientific/climate domains; HoVer~\citep{jiang2020hover} stresses many-hop Wikipedia retrieval (claim-only verification reported at 63.7\% in their ablations).
+AVeriTeC~\citep{schlichtkrull2023averitec} annotates real-web claims with QA evidence pairs and four verdict labels.
+
+\subsection{Applied systems, surveys, and claim-only FEVER baselines}
+NoFake~\citep{kumari2021nofake} fine-tunes BERT for CheckThat! news veracity (macro F1 83.76\% on Task 3A with external data).
+Murayama~\citep{murayama2021survey} surveys 118 datasets and emphasizes matching dataset construct to research questions.
+Closest to our claim-only FEVER setting, Schuster et al.~\citep{schuster2019towards} report claim-only BERT accuracy of 61.7\% on FEVER (3-class), highlighting claim-only bias.
+
+\subsection{Stacking}
+Stacked generalization~\citep{wolpert1992stacked} trains a meta-learner on base-model predictions.
+Our method differs by \emph{explicit complementary fold roles} and \emph{controlled sample exchange} between Base and Meta partitions, with OOF scoring for leakage control.
+
+\section{Task, Data, and Features}
+\label{sec:data}
+
+\subsection{Binary claim-only FEVER task}
+We use the FEVER \emph{training} CSV (145{,}449 rows; 135{,}545 unique claims after deduplication).
+Labels follow project counts: factual $=$ Supported $\cup$ Refuted; non-factual $=$ NotEnoughInfo.
+Models never consume the evidence column.
+
+\subsection{Balanced subsets and split}
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Size & Total & Per class & Dev (80\%) & Holdout (20\%) \\
+\midrule
+4k  & 4{,}000  & 2{,}000+2{,}000   & 3{,}200  & 800 \\
+67k & 67{,}134 & 33{,}567+33{,}567 & 53{,}707 & 13{,}427 \\
+\bottomrule
+\end{tabular}
+\caption{Balanced experiment sizes (seed 42; stratified holdout).}
+\label{tab:sizes}
+\end{table}
+
+\subsection{Embedders}
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \textbf{TF--IDF@500:} TF--IDF (1--2 grams) $+$ TruncatedSVD (500 dims).
+  \item \textbf{MiniLM:} \texttt{all-MiniLM-L6-v2} sentence embeddings~\citep{reimers2019sentencebert} (384-d; project cache reused).
+  \item \textbf{BERT:} \texttt{bert-base-uncased} mean-pool~\citep{devlin2019bert} (768-d).
+  \item \textbf{RoBERTa:} \texttt{roberta-base} CLS-pool~\citep{liu2019roberta} (768-d).
+  \item \textbf{T5:} \texttt{sentence-t5-base}~\citep{ni2021sentencet5} (768-d).
+\end{itemize}
+Neural embeddings are cached under \texttt{cache/cross\_fold\_embeddings/}.
+Reported 17-suite BERT/RoBERTa/T5 numbers below use Hugging Face online models (not DistilBERT fallbacks).
+Earlier 4-base \texttt{fever\_easy} runs documented in the project report used DistilBERT fallbacks when HF downloads were blocked; those figures are labeled separately.
+
+\section{Methods}
+\label{sec:method}
+
+\subsection{Normal stacking (17-suite)}
+Base models are drawn from a 17-classifier suite (Logistic Regression, Perceptron, LDA, Decision Tree, Extra Trees, Random Forest, AdaBoost, Gradient Boosting, SVM, Naive Bayes, KNN, MLP, XGBoost, LightGBM, CatBoost; Voting/Stacking classifiers excluded as bases).
+On large data, KNN/MLP are skipped for cost.
+Shared OOF probability features are built on development data; the top-3 validation models become meta-learner candidates; the best holdout meta is reported.
+Holdout is never used for ranking or meta fitting.
+
+\subsection{Cross-fold data-exchange stacking}
+Development rows are allocated to five folds with complementary Base/Meta roles:
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lll}
+\toprule
+Fold & Base role & Meta role \\
+\midrule
+F1 & TRAIN & TEST \\
+F2--F4 & TRAIN & TRAIN (shared) \\
+F5 & TEST & TRAIN \\
+\bottomrule
+\end{tabular}
+\caption{Complementary fold roles in cross-fold stacking.}
+\label{tab:folds}
+\end{table}
+
+\paragraph{Exchange ratios.}
+Equal-sized subsets $A\subset$ F1 and $B\subset$ F5 are swapped:
+E0 $=0\%$, E1 $=10\%$, E2 $=25\%$, E3 $=40\%$.
+Meta features remain OOF Base scores (inner stratified CV), so Meta never sees in-fold Base predictions for samples Base trained on.
+
+\paragraph{Additional meta ablation (project report).}
+On 67k cross-fold with a Logistic-Regression default meta vs.\ ExtraTreesClassifier (100 trees), ExtraTrees underperformed (best $\approx$0.57 vs.\ Logistic Regression $\approx$0.65 on the single-base cross-fold pipeline in \texttt{final.md}).
+
+\section{Experimental Setup}
+\label{sec:setup}
+All stacking\_17 runs use random seed 42, holdout fraction 0.20, and exchange ratios $\{0,0.1,0.25,0.4\}$.
+Metrics: accuracy, macro-style F1 as stored in Excel workbooks, and ROC--AUC on holdout.
+Primary artifact: \texttt{results\_stacking\_17/MASTER\_stacking\_17.xlsx}.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{17-suite head-to-head (HF online embeddings)}
+Table~\ref{tab:h2h} lists best holdout normal vs.\ cross-fold results per size$\times$embedder from the master workbook.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{ll ll rrr ll rrr c}
+\toprule
+Size & Emb. & \multicolumn{3}{c}{Normal stacking} & \multicolumn{3}{c}{Cross-fold stacking} & $\Delta$Acc & Win (Acc) \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+ & & Meta & Acc & F1 & Meta / Exp & Acc & F1 & & \\
+\midrule
+4k & bert & NB & 0.6375 & 0.6375 & MLP / E3 & 0.6350 & 0.6386 & $-$0.0025 & N \\
+4k & minilm & LR & 0.5888 & 0.5923 & LR / E2 & 0.6112 & 0.6088 & $+$0.0225 & CF \\
+4k & roberta & MLP & 0.6250 & 0.6042 & MLP / E2 & 0.6200 & 0.6346 & $-$0.0050 & N \\
+4k & t5 & LDA & 0.6325 & 0.6441 & LDA / E0 & 0.6288 & 0.6485 & $-$0.0038 & N \\
+4k & tfidf & LGBM & 0.5212 & 0.4845 & GB / E1 & 0.5738 & 0.5297 & $+$0.0525 & CF \\
+67k & bert & SVM & 0.6547 & 0.6572 & LR / E0 & 0.6514 & 0.6552 & $-$0.0033 & N \\
+67k & minilm & LGBM & 0.6240 & 0.6377 & SVM / E0 & 0.6220 & 0.6326 & $-$0.0019 & N \\
+67k & roberta & LR & 0.6546 & 0.6571 & LR / E1 & 0.6523 & 0.6540 & $-$0.0022 & N \\
+67k & t5 & LR & \textbf{0.6657} & \textbf{0.6679} & SVM / E2 & 0.6625 & 0.6656 & $-$0.0032 & N \\
+67k & tfidf & GB & 0.6002 & 0.6192 & LGBM / E0 & 0.6024 & 0.6309 & $+$0.0022 & CF \\
+\bottomrule
+\end{tabular}
+\caption{Best holdout normal vs.\ cross-fold (17-suite). Source: \texttt{MASTER\_stacking\_17.xlsx} (\texttt{Best\_Compare\_All}). Abbreviations: NB=Naive Bayes, LR=LogReg, MLP=Neural Net, GB=Gradient Boosting, LGBM=LightGBM, CF=cross-fold, N=normal. Cross-fold wins \textbf{3/10} by accuracy and \textbf{6/10} by F1.}
+\label{tab:h2h}
+\end{table*}
+
+\paragraph{Findings (17-suite).}
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item Best overall holdout accuracy: \textbf{0.6657} (67k, Sentence-T5, normal stacking, Logistic Regression meta).
+  \item Cross-fold helps most on \textbf{4k TF--IDF} ($+$5.25 acc) and \textbf{4k MiniLM} ($+$2.25 acc).
+  \item On 67k dense embeddings, normal and cross-fold are within $\sim$0.3--0.3 points; methods largely converge.
+  \item Meta choice is condition-specific (LR, LDA, SVM, LightGBM, MLP, Naive Bayes, Gradient Boosting appear as winners).
+\end{itemize}
+
+\subsection{Complementary 4-base stacking (project report)}
+Using sklearn \texttt{StackingClassifier} with bases \{LR, LDA, LinearSVC, ExtraTrees\} and LR meta (\texttt{fever\_easy}), the project report records best 67k test accuracies of 0.6541 (BERT/T5 DistilBERT-fallback slots), 0.6438 (RoBERTa fallback), 0.6269 (MiniLM), and 0.5937 (TF--IDF), with severe train--test gaps (train acc $\approx$1.0; gap $\approx$0.35--0.41).
+Single-base cross-fold (\texttt{cross\_fold\_easy}) on 67k peaks at 0.6454 (BERT/T5 fallback slots, E0).
+These numbers are not interchangeable with Table~\ref{tab:h2h} because of different base suites and (for some slots) DistilBERT fallbacks.
+
+\subsection{Literature positioning (claim-only)}
+Our best binary claim-only holdout accuracy (0.6657) is above chance (0.50) and in the same broad range as published claim-only FEVER BERT (61.7\%, 3-class)~\citep{schuster2019towards}, while remaining \emph{not} comparable to official FEVER scores that require evidence retrieval and 3-way labels~\citep{thorne2018fever}.
+
+\section{Error Analysis}
+\label{sec:errors}
+
+\subsection{Cross-fold misclassified lists (top Sentence-T5 models)}
+For the best cross-fold configuration per size by F1 (4k: T5+LDA+E0; 67k: T5+SVM+E2):
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Size & Holdout $n$ & Misclassified & Error rate & Files \\
+\midrule
+4k  & 800    & 297  & 0.3713 & \texttt{misclassified\_cross\_fold/4k/} \\
+67k & 13{,}427 & 4{,}531 & 0.3375 & \texttt{misclassified\_cross\_fold/67k/} \\
+\bottomrule
+\end{tabular}
+\caption{Holdout misclassified counts for top cross-fold Sentence-T5 models.}
+\label{tab:miscounts}
+\end{table}
+
+\subsection{Token length}
+From \texttt{summary\_token\_influence.csv}:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \textbf{4k:} mean tokens (mis) 8.03 vs.\ (ok) 7.90; Mann--Whitney $p{=}0.642$ (no significant length effect).
+  \item \textbf{67k:} mean tokens (mis) 8.35 vs.\ (ok) 8.03; Mann--Whitney $p{=}6.60{\times}10^{-9}$.
+    Error rate rises with length bins: 1--5 $\rightarrow$ 0.306; 6--10 $\rightarrow$ 0.333; 11--15 $\rightarrow$ 0.382; 16--20 $\rightarrow$ 0.390; 21$+$ $\rightarrow$ 0.400.
+\end{itemize}
+
+\subsection{Word-cloud / token enrichment}
+Word clouds of misclassified claims are dominated by entertainment/biography vocabulary (\emph{american}, \emph{film}, \emph{television}, \emph{born}, \emph{award}), largely reflecting FEVER claim composition.
+Lift clouds (tokens enriched in misclassified vs.\ correct) highlight rarer entities, years, and niche nouns (e.g., nationalities, proper names), suggesting entity-specific hardness rather than a single stopword failure mode.
+Artifacts: \texttt{wordcloud\_*.png}, \texttt{token\_lift\_mis\_vs\_ok\_*.csv}.
+
+\subsection{Broader 67k cross-fold misclassification report}
+The project report aggregates misclassified rows across E0--E3 metric sets for a separate single-base cross-fold pipeline, with short-claim error rates of roughly 31.5\%--40.9\% for $\leq$10 tokens depending on embedder, and a stronger non-factual prediction bias for TF--IDF on very short errors.
+Those aggregates are multi-split counts (not identical to Table~\ref{tab:miscounts}).
+
+\section{Statistical Validation}
+\label{sec:stats}
+
+\noindent\textit{This section is reserved for formal statistical validation and will be completed before camera-ready submission.}
+
+\paragraph{Planned analyses (not yet filled with new results).}
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Paired method tests:} McNemar tests (and/or bootstrap CIs) comparing normal vs.\ cross-fold predictions on the same holdout IDs for each size$\times$embedder cell in Table~\ref{tab:h2h}.
+  \item \textbf{Multiple-comparison control:} Holm--Bonferroni or FDR adjustment across the 10 head-to-head cells.
+  \item \textbf{Effect sizes:} odds ratios / risk differences for cross-fold wins on 4k TF--IDF and 4k MiniLM.
+  \item \textbf{Stability:} seed-sensitivity or nested CV estimates for the top Sentence-T5 configuration (67k).
+  \item \textbf{Error-structure tests:} extend the existing Mann--Whitney length tests to all embedders under a pre-registered analysis plan; report confidence intervals for length-bin error rates.
+\end{enumerate}
+
+\noindent\textit{Already available preliminary statistic (reported in \S\ref{sec:errors}, not a method comparison):} Mann--Whitney $U$ on claim length for Sentence-T5 cross-fold misclassified vs.\ correct (4k: $p{=}0.642$; 67k: $p{=}6.60{\times}10^{-9}$).
+
+\section{Limitations}
+\label{sec:limits}
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item Claim-only binary task is not the official FEVER leaderboard setting.
+  \item Supported and Refuted are collapsed into one factual class.
+  \item Results are FEVER-train only; no cross-dataset evaluation (LIAR, AVeriTeC, etc.).
+  \item Method differences in Table~\ref{tab:h2h} lack completed paired significance tests (\S\ref{sec:stats}).
+  \item Older report tables include DistilBERT fallbacks; 17-suite HF numbers supersede those neural slots.
+\end{itemize}
+
+\section{Conclusion}
+\label{sec:conclusion}
+We presented cross-fold data-exchange stacking for claim-only factual vs.\ non-factual classification on FEVER.
+With a 17-classifier suite and modern sentence embeddings, Sentence-T5 normal stacking reaches 0.6657 holdout accuracy on balanced 67k data.
+Cross-fold stacking is most helpful under small-data / weaker features (notably 4k TF--IDF and MiniLM) and wins a majority of F1 head-to-heads, while converging with normal stacking on large dense embeddings.
+Misclassification analysis implicates claim length on 67k and entity-heavy tokens.
+Completing the statistical validation plan in \S\ref{sec:stats} is the remaining step toward a fully conference-ready empirical claim set.
+
+\section*{Data and Code Artifacts}
+Key project files include \texttt{final.md}, \texttt{stacking\_17/},
+\texttt{results\_stacking\_17/MASTER\_stacking\_17.xlsx}, and
+\texttt{results\_stacking\_17/misclassified\_cross\_fold/}.
+Literature surveys are under \texttt{Paper/Shasank},
+\texttt{Paper/HarshaVardhan}, and \texttt{Paper/Ruthvika}.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

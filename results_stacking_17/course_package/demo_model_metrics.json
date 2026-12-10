@@ -1,0 +1,43 @@
+{
+  "model": "LogisticRegression on TF-IDF (max_features=8000, 1-2 grams)",
+  "n_train": 2560,
+  "n_val": 640,
+  "n_test": 800,
+  "train_accuracy": 0.88671875,
+  "val_accuracy": 0.5296875,
+  "test_accuracy": 0.5575,
+  "test_f1_macro": 0.5557647058823529,
+  "test_roc_auc": 0.6006843749999999,
+  "classification_report_test": {
+    "factual": {
+      "precision": 0.5511111111111111,
+      "recall": 0.62,
+      "f1-score": 0.5835294117647059,
+      "support": 400.0
+    },
+    "non-factual": {
+      "precision": 0.5657142857142857,
+      "recall": 0.495,
+      "f1-score": 0.528,
+      "support": 400.0
+    },
+    "accuracy": 0.5575,
+    "macro avg": {
+      "precision": 0.5584126984126985,
+      "recall": 0.5575,
+      "f1-score": 0.5557647058823529,
+      "support": 800.0
+    },
+    "weighted avg": {
+      "precision": 0.5584126984126985,
+      "recall": 0.5575,
+      "f1-score": 0.5557647058823529,
+      "support": 800.0
+    }
+  },
+  "svd500_train_accuracy": 0.721875,
+  "svd500_val_accuracy": 0.5421875,
+  "svd500_test_accuracy": 0.54875,
+  "svd500_test_f1_macro": 0.547675021418089,
+  "svd500_test_roc_auc": 0.572984375
+}

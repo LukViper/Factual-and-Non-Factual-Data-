@@ -1,0 +1,189 @@
+% 23CSE301 Final Project Presentation (20 min + 10 min Q&A)
+% Compile: pdflatex FEVER_Project_Presentation.tex (twice)
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{Madrid}
+\usecolortheme{default}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{hyperref}
+
+\title[23CSE301 FEVER Claim Classification]{Claim-Only Factual vs Non-Factual\\Classification on FEVER}
+\subtitle{Cross-Fold Stacking, Statistical Validation, SHAP \& Error Analysis}
+\author{Shasank Dahal \and B Sai Harshavardhan \and Velagapudi Ruthvika}
+\institute{Amrita School of Computing, Bengaluru\\23CSE301 Machine Learning \quad Guide: Dr.\ Debanjali Bhattacharya}
+\date{December 2026}
+
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}{Agenda (Evaluation Components)}
+\begin{enumerate}
+  \item Problem understanding, background, motivation
+  \item Literature review \& objectives
+  \item Data exploration, analysis, preprocessing
+  \item Model training \& evaluation; class separability
+  \item Dimensionality reduction; correlation plots
+  \item Explainability (SHAP) + interpretation
+  \item Statistical tests, word clouds, demo artifacts
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{1. Problem \& Motivation}
+\begin{itemize}
+  \item \textbf{Task:} Given \emph{claim text only}, classify\\
+        \textbf{factual} (Supported$\cup$Refuted) vs \textbf{non-factual} (NEI)
+  \item Evidence retrieval is expensive / unavailable in many settings
+  \item Need fast claim-only score + rigorous ML evaluation (train/val/test, ensembles, explainability)
+\end{itemize}
+\end{frame}
+
+\begin{frame}{2. Literature \& Objectives}
+\begin{itemize}
+  \item FEVER (Thorne et al., 2018); claim-only BERT bias (Schuster et al., 2019)
+  \item Stacking (Wolpert, 1992); our cross-fold Base/Meta roles + exchange E0--E3
+  \item \textbf{Objectives:} supervised + ensemble stacking (CO4/CO5), EDA/dim/separability, SHAP, significance tests, submission package
+\end{itemize}
+\end{frame}
+
+\begin{frame}{3. Data Exploration}
+\begin{columns}
+\begin{column}{0.52\textwidth}
+\begin{itemize}
+  \item Raw: 145{,}449 rows; 135{,}545 unique
+  \item Factual 109{,}810 / Non-factual 35{,}639
+  \item Balanced 4k \& 67k (seed 42)
+  \item Source: \url{https://fever.ai/}
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\includegraphics[width=\textwidth]{figures/course/eda_class_balance.png}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{3b. Preprocessing}
+\begin{enumerate}
+  \item Deduplicate / drop empty claims
+  \item Label map via \texttt{verifiable}
+  \item Undersample to balance (seed 42)
+  \item Stratified 80/20 holdout
+  \item TF--IDF $\rightarrow$ TruncatedSVD-500 $\rightarrow$ StandardScaler\\
+        (\textbf{fit on development only})
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{4. Class Separability}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+\includegraphics[width=\textwidth]{figures/course/separability_pca2d.png}
+\end{column}
+\begin{column}{0.5\textwidth}
+\includegraphics[width=\textwidth]{figures/course/separability_lda1d.png}
+\end{column}
+\end{columns}
+\vspace{0.3em}
+\centering\small PCA silhouette $\approx$0.001; LDA Fisher $\approx$0.47 --- overlap justifies ensembles
+\end{frame}
+
+\begin{frame}{5. Dimensionality \& Correlation}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+\includegraphics[width=\textwidth]{figures/course/dim_svd_explained_variance.png}
+\end{column}
+\begin{column}{0.5\textwidth}
+\includegraphics[width=\textwidth]{figures/course/dim_svd_correlation_heatmap.png}
+\end{column}
+\end{columns}
+\vspace{0.3em}
+\centering\small 500 SVD comps $\approx$46.3\% variance on 4k; low off-diagonal corr among top SVDs
+\end{frame}
+
+\begin{frame}{4/5. Model Training --- 17-Suite Stacking}
+\begin{itemize}
+  \item Bases: LR, LDA, SVM, RF, ET, GB/HistGB, AdaBoost, XGB, LGBM, CatBoost, \ldots
+  \item Meta: top-3 by validation accuracy
+  \item Methods: \textbf{normal stacking} vs \textbf{cross-fold stacking} (E0--E3)
+  \item Embedders: TF--IDF@500, MiniLM, BERT, RoBERTa, Sentence-T5
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Results --- Best Holdout (MASTER)}
+\begin{table}
+\centering
+\scriptsize
+\begin{tabular}{llrr}
+\toprule
+Size & Best config & Acc & F1 \\
+\midrule
+67k & T5 + normal + LogReg meta & \textbf{0.6657} & 0.6679 \\
+67k & T5 + cross-fold SVM E2 & 0.6625 & 0.6656 \\
+4k & bert normal NB / CF MLP & 0.6375 / 0.6350 & --- \\
+4k & tfidf CF GB E1 (largest CF gain) & 0.5738 ($+$5.25 pts) & 0.5297 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\vspace{0.5em}
+Train/dev vs holdout (67k T5 normal): Acc 0.6581 $\rightarrow$ 0.6657 (no collapse)
+\end{frame}
+
+\begin{frame}{Statistical Validation (Authentic Artifacts)}
+\begin{itemize}
+  \item $Z$-test Acc vs 0.5 (67k CF T5): $Z{=}37.67$, $p{\approx}0$; Wilson CI $[0.6545,0.6705]$
+  \item Welch $t$ scores factual vs non-factual: $p{\approx}0$, $d{=}-0.83$
+  \item Mann--Whitney tokens mis vs ok (67k): $p{=}6.6{\times}10^{-9}$
+  \item McNemar FP vs FN (4k): $p{=}0.011$ (bias toward predicting non-factual)
+  \item Normal vs CF Acc: \textbf{no} Holm-significant difference at $\alpha{=}0.05$
+\end{itemize}
+\end{frame}
+
+\begin{frame}{6. SHAP Explainability}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+\includegraphics[width=\textwidth]{figures/course/shap_top_features.png}
+\end{column}
+\begin{column}{0.5\textwidth}
+\includegraphics[width=\textwidth]{figures/course/shap_local_example.png}
+\end{column}
+\end{columns}
+\vspace{0.3em}
+\centering\small Surface/template cues dominate --- claim-only bias
+\end{frame}
+
+\begin{frame}{Word Clouds (Actual / Predicted / Misclassified)}
+\begin{columns}
+\begin{column}{0.33\textwidth}
+\includegraphics[width=\textwidth]{figures/stats/67k/wordcloud_actual_factual_67k.png}
+\end{column}
+\begin{column}{0.33\textwidth}
+\includegraphics[width=\textwidth]{figures/stats/67k/wordcloud_actual_nonfactual_67k.png}
+\end{column}
+\begin{column}{0.33\textwidth}
+\includegraphics[width=\textwidth]{figures/stats/67k/wordcloud_misclassified_67k.png}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Demo Artifacts (Teams Package)}
+\begin{itemize}
+  \item Report PDF + Coversheet + this Presentation
+  \item Code: \texttt{stacking\_17/}, \texttt{cross\_fold\_stacking/}, \texttt{fever\_easy.py}, \ldots
+  \item Data: FEVER source link + sample CSVs (\texttt{submission\_package/data/})
+  \item Models: \texttt{*.joblib} LogReg demos for live load
+  \item Hard copy: staple/string with coversheet (no plastic binder)
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Conclusion}
+\begin{itemize}
+  \item Best claim-only holdout Acc \textbf{0.6657} (67k Sentence-T5 stacking)
+  \item Classes overlap in low-D; ensembles help; length errors significant on 67k
+  \item SHAP shows template/entity surface cues
+  \item Method Acc deltas not Holm-significant; report F1 + leakage-safe design honestly
+\end{itemize}
+\vspace{1em}
+\centering\textbf{Thank you --- Questions?}
+\end{frame}
+\end{document}

@@ -1,0 +1,912 @@
+% FEVER Factual vs Non-Factual — Statistical Evaluation Project Report
+% Format adapted from docs/VibePrompt_Project_Report.tex (Amrita ASC NLP course style)
+% Compile: pdflatex FEVER_Statistical_Evaluation_Report.tex (run twice)
+%
+% DATA INTEGRITY: Every empirical number below is taken from project artifacts under
+% results_stacking_17/ (MASTER_stacking_17.xlsx, misclassified_cross_fold holdout CSVs)
+% or recomputed deterministically by stacking_17/statistical_validation_report.py.
+% No fabricated metrics.
+\documentclass[12pt,a4paper]{report}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{hyperref}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{tocloft}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\onehalfspacing
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+
+\titleformat{\chapter}[display]{\normalfont\Large\bfseries\centering}{CHAPTER \thechapter}{0.6em}{\Large}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.5em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small 23CSE301 FEVER Claim Classification}
+\fancyhead[R]{\small December 2026}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\appname}{FEVER Claim-Only Stacking}
+\newcommand{\faculty}{Dr.\ Debanjali Bhattacharya}
+\newcommand{\student}{Shasank Dahal}
+\newcommand{\regno}{BL.SC.U4CSE24257}
+\newcommand{\studentb}{B Sai Harshavardhan}
+\newcommand{\regnob}{BL.SC.U4CSE24206}
+\newcommand{\studentc}{Velagapudi Ruthvika}
+\newcommand{\regnoc}{BL.SC.U4CSE24255}
+\newcommand{\teama}{B Sai Harshavardhan}
+\newcommand{\teamb}{Velagapudi Ruthvika}
+
+\begin{document}
+\pagenumbering{roman}
+
+% ---------- TITLE ----------
+\begin{titlepage}
+\thispagestyle{empty}
+\setstretch{1.05}
+\centering
+\vspace*{0.6cm}
+{\large\bfseries STATISTICAL EVALUATION OF CLAIM-ONLY\\[0.2em]
+FACTUAL VERSUS NON-FACTUAL CLASSIFICATION\\[0.2em]
+ON FEVER WITH CROSS-FOLD STACKING\par}
+
+\vspace{0.75cm}
+{\normalsize A PROJECT REPORT for\par}
+
+\vspace{0.45cm}
+{\normalsize Course Code: 23CSE301\par}
+\vspace{0.2cm}
+{\normalsize Course Title: Machine Learning\par}
+
+\vspace{0.75cm}
+{\normalsize Submitted by\par}
+
+\vspace{0.4cm}
+\begin{tabular}{c@{\hspace{1.2cm}}c}
+\normalsize\textbf{Register Number} & \normalsize\textbf{Student Name}\\[0.45em]
+\normalsize\regno & \normalsize\student\\[0.35em]
+\normalsize\regnob & \normalsize\studentb\\[0.35em]
+\normalsize\regnoc & \normalsize\studentc
+\end{tabular}
+
+\vspace{0.75cm}
+{\normalsize in partial fulfillment for the award of the degree of\par}
+
+\vspace{0.4cm}
+{\normalsize\bfseries BACHELOR OF TECHNOLOGY\par}
+\vspace{0.18cm}
+{\normalsize IN\par}
+\vspace{0.18cm}
+{\normalsize\bfseries COMPUTER SCIENCE AND ENGINEERING\par}
+
+\vfill
+\includegraphics[width=0.42\textwidth]{figures/amrita_logo.png}
+
+\vspace{0.4cm}
+{\normalsize\bfseries AMRITA SCHOOL OF COMPUTING, BENGALURU\par}
+\vspace{0.18cm}
+{\normalsize\bfseries AMRITA VISHWA VIDYAPEETHAM\par}
+\vspace{0.18cm}
+{\normalsize\bfseries BENGALURU 560 035\par}
+
+\vspace{0.45cm}
+{\normalsize December 2026\par}
+\vspace*{0.3cm}
+\end{titlepage}
+
+% ---------- CERTIFICATE ----------
+\chapter*{CERTIFICATE}
+\addcontentsline{toc}{chapter}{Certificate}
+This is to certify that the project report entitled ``Statistical Evaluation of Claim-Only Factual versus Non-Factual Classification on FEVER with Cross-Fold Stacking'' submitted by \student\ (\regno), \studentb\ (\regnob) and \studentc\ (\regnoc) for the course 23CSE301 Machine Learning, in partial fulfillment of the requirements for the award of the degree of Bachelor of Technology in Computer Science and Engineering, is a bonafide record of the work carried out under my guidance and supervision at Amrita School of Computing, Bengaluru, during the academic year 2026--27.
+
+\vspace{2.0cm}
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+Signature of the Project Guide\\[0.4em]
+\faculty\\
+Amrita School of Computing, Bengaluru
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+Signature of the Chairperson\\[0.4em]
+Chairperson\\
+Department of CSE, ASC, Bengaluru
+\end{minipage}
+
+\vspace{2.0cm}
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+Internal Examiner
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+External Examiner
+\end{minipage}
+\clearpage
+
+% ---------- DECLARATION ----------
+\chapter*{DECLARATION}
+\addcontentsline{toc}{chapter}{Declaration}
+I, the undersigned, hereby declare that the project report entitled ``Statistical Evaluation of Claim-Only Factual versus Non-Factual Classification on FEVER with Cross-Fold Stacking'', submitted for the course 23CSE301 Machine Learning in partial fulfillment of the requirements for the award of the degree of Bachelor of Technology in Computer Science and Engineering at Amrita School of Computing, Bengaluru, is a record of original work carried out by me and my teammates under the guidance of \faculty.
+
+All quantitative results reported herein are derived from project experiment artifacts (\texttt{results\_stacking\_17/MASTER\_stacking\_17.xlsx}, holdout prediction CSVs under \texttt{misclassified\_cross\_fold/}, and recomputation by \texttt{stacking\_17/statistical\_validation\_report.py}). No metrics have been invented. This work has not been submitted, in part or in full, for the award of any other degree or diploma at this or any other institution. Wherever the work of others has been used, it has been duly acknowledged and cited.
+
+\vspace{1.5cm}
+\begin{tabular}{lll}
+\textbf{Register Number} & \textbf{Name} & \textbf{Signature}\\[0.8em]
+\regno & \student & \\[0.8em]
+\regnob & \studentb & \\[0.8em]
+\regnoc & \studentc & \\
+\end{tabular}
+
+\vspace{1.5cm}
+Place: Bengaluru\\
+Date: December 2026
+\clearpage
+
+% ---------- ACKNOWLEDGEMENT ----------
+\chapter*{ACKNOWLEDGEMENT}
+\addcontentsline{toc}{chapter}{Acknowledgement}
+The successful completion of this project would not have been possible without the guidance, encouragement and support of several people. I express my sincere gratitude to MATA AMRITANANDAMAYI DEVI for her blessings and inspiration throughout this work.
+
+I thank the leadership and faculty of Amrita Vishwa Vidyapeetham and Amrita School of Computing, Bengaluru, for providing the academic environment and computational resources required for this project.
+
+I express my heartfelt gratitude to my project guide, \faculty, for valuable guidance, constructive feedback and continuous encouragement throughout the course 23CSE301 Machine Learning.
+
+I thank my teammates \studentb\ and \studentc\ for literature survey contributions, analysis and collaborative review. Finally, I acknowledge the authors of the FEVER dataset and the open-source communities behind scikit-learn, SciPy, sentence-transformers, Hugging Face Transformers, XGBoost, LightGBM, CatBoost and related libraries.
+\clearpage
+
+% ---------- ABSTRACT ----------
+\chapter*{ABSTRACT}
+\addcontentsline{toc}{chapter}{Abstract}
+Automatic claim verification often depends on retrieved evidence, yet many practical settings need a fast \emph{claim-only} judgment of whether a statement is verifiable. This project studies binary claim-only classification on the FEVER training split: \textbf{factual} (Supported $\cup$ Refuted) versus \textbf{non-factual} (NotEnoughInfo), without Wikipedia evidence at inference.
+
+We evaluate classical multi-base stacking against a leakage-controlled \textbf{cross-fold data-exchange stacking} procedure across five embedders (TF--IDF@500, MiniLM, BERT, RoBERTa, Sentence-T5) and a 17-classifier base suite on balanced 4k and 67k subsets with a fixed 80/20 holdout. All primary metrics are taken from \texttt{MASTER\_stacking\_17.xlsx}.
+
+This report completes the previously reserved statistical validation: one-sample and two-proportion \textbf{Z-tests}, Welch \textbf{$t$-tests}, Mann--Whitney $U$, McNemar (FP vs.\ FN), $\chi^2$ association, Kolmogorov--Smirnov, binomial tests, Wilson and bootstrap confidence intervals, effect sizes (Cohen's $d$), and Holm--Bonferroni adjustment across normal vs.\ cross-fold accuracy comparisons. Word clouds are generated for actual and predicted factual/non-factual claims and for misclassified subsets from authentic holdout predictions (Sentence-T5 cross-fold).
+
+On 67k, Sentence-T5 normal stacking reaches holdout accuracy \textbf{0.6657} (F1 0.6679). Cross-fold Sentence-T5 achieves 0.6625 accuracy with Wilson 95\% CI $[0.6545, 0.6705]$, highly significant versus chance ($Z{=}37.67$, $p{\approx}0$). Length-related errors are significant on 67k (Mann--Whitney $p{=}6.60{\times}10^{-9}$) but not on 4k ($p{=}0.642$). After Holm correction, no normal vs.\ cross-fold accuracy delta remains significant at $\alpha{=}0.05$.
+
+\textbf{Keywords:} Machine Learning, FEVER, claim verification, factual vs non-factual, stacking ensembles, cross-fold stacking, SHAP, dimensionality reduction, Z-test, $t$-test, McNemar, word clouds.
+\clearpage
+
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
+
+\chapter*{LIST OF ABBREVIATIONS}
+\addcontentsline{toc}{chapter}{List of Abbreviations}
+\begin{tabular}{ll}
+AUC / ROC--AUC & Area under the receiver operating characteristic curve\\
+CF & Cross-fold (data-exchange) stacking\\
+CI & Confidence interval\\
+FEVER & Fact Extraction and VERification\\
+F1 & Harmonic mean of precision and recall\\
+FN / FP & False negative / false positive\\
+LDA & Linear Discriminant Analysis\\
+LR & Logistic Regression\\
+NEI & NotEnoughInfo (FEVER label)\\
+NLP & Natural Language Processing\\
+OOF & Out-of-fold\\
+SVD & Singular Value Decomposition\\
+SVM & Support Vector Machine\\
+TN / TP & True negative / true positive\\
+TF--IDF & Term Frequency--Inverse Document Frequency\\
+\end{tabular}
+\clearpage
+
+\pagenumbering{arabic}
+
+% ===================== CHAPTER 1 =====================
+\chapter{INTRODUCTION}
+
+\section{Introduction to the Problem Domain}
+Misinformation detection and fact verification span evidence-based pipelines and claim-only classifiers. FEVER (Thorne et al., NAACL 2018) provides Wikipedia-derived claims with Supported, Refuted and NotEnoughInfo labels. In many latency-sensitive or offline settings, a system must score a claim \emph{without} retrieving evidence. This project focuses on that claim-only binary setting: whether a claim is \textbf{factual} (verifiable as Supported or Refuted) or \textbf{non-factual} (NotEnoughInfo).
+
+\section{Motivation and Need for the Project}
+Published claim-only FEVER results (e.g., BERT at 61.7\% three-class accuracy; Schuster et al., 2019) show that claim text alone carries a non-trivial signal, yet remains far from evidence-aware FEVER scores. Ensemble stacking can exploit complementary classifiers, but naive stacking risks leakage. Cross-fold data-exchange stacking was designed to control Base/Meta roles. The empirical comparison in this repository lacked a completed statistical validation chapter; this report fills that gap using only authentic run artifacts.
+
+\section{Problem Statement}
+Given claim text alone from FEVER train, classify each claim as factual or non-factual. Compare normal stacking and cross-fold stacking across embedders and data sizes, then rigorously test whether observed differences and class behaviours are statistically significant---and characterise errors with length analysis and word clouds.
+
+\section{Objectives of the Project}
+\begin{enumerate}[leftmargin=*]
+  \item Build and evaluate claim-only binary classifiers on balanced 4k and 67k FEVER subsets (CO4/CO5).
+  \item Perform data exploration, preprocessing documentation, dimensionality analysis and class-separability study (CO1/CO4).
+  \item Compare normal stacking vs.\ cross-fold stacking with a 17-classifier base suite and five embedders (CO5).
+  \item Implement explainability with SHAP and interpret feature contributions (course evaluation component 6).
+  \item Compute Z-tests, $t$-tests and complementary statistical tests from project artifacts only.
+  \item Generate word clouds for actual/predicted factual and non-factual claims and for misclassified claims.
+  \item Deliver the 23CSE301 submission package: report, presentation, code, data sample and saved demo models.
+\end{enumerate}
+
+\section{Scope of the Project}
+\textbf{In scope:} FEVER train CSV; balanced 4k/67k; claim text only; stacking\_17 experiments; EDA; SVD/PCA/LDA separability; SHAP explainability; statistical tests; word clouds; demo pickles.\\
+\textbf{Out of scope:} Evidence retrieval; official FEVER score; three-way Supported/Refuted/NEI output; cross-dataset transfer (LIAR, AVeriTeC).
+
+\section{Organisation of the Report}
+Chapter~2 surveys related work. Chapter~3 describes data and labels. Chapter~4 covers exploration, preprocessing, dimensionality and class separability. Chapter~5 presents methods including SHAP. Chapter~6 covers system artifacts. Chapter~7 details experimental setup. Chapter~8 reports results, statistical tests, explainability and word clouds. Chapter~9 concludes.
+
+% ===================== CHAPTER 2 =====================
+\chapter{LITERATURE SURVEY}
+
+\section{Foundational Datasets}
+FEVER (Thorne et al., 2018) introduced large-scale Wikipedia claim verification with a retrieval$\rightarrow$selection$\rightarrow$RTE pipeline. Ignoring evidence correctness yields 50.91\% label accuracy; the full FEVER score is 31.87\%. LIAR (Wang, 2017) is a claim-only PolitiFact benchmark. MultiFC, FEVEROUS, SciFact, CLIMATE-FEVER, HoVer and AVeriTeC extend verification across domains and evidence types (see References).
+
+\section{Claim-Only Baselines and Stacking}
+Schuster et al.\ (2019) report claim-only BERT accuracy of 61.7\% on FEVER (3-class), highlighting claim-only bias. Stacked generalization (Wolpert, 1992) trains a meta-learner on base predictions. Our cross-fold method adds complementary fold roles and controlled sample exchange with OOF meta features.
+
+\section{Literature Gap Addressed}
+Prior project tables reported accuracy/F1/ROC--AUC but lacked completed paired significance testing, class-wise Z-tests, effect sizes and class-conditioned word clouds. This report addresses that gap using the existing 17-suite results.
+
+% ===================== CHAPTER 3 =====================
+\chapter{DATASET AND TASK DEFINITION}
+
+\section{Source Data}
+\begin{table}[H]
+\centering
+\caption{FEVER training CSV used by the project (from \texttt{final.md}).}
+\label{tab:src}
+\begin{tabular}{ll}
+\toprule
+\textbf{Item} & \textbf{Value}\\
+\midrule
+Source paper & Thorne et al., NAACL-HLT 2018\\
+Source file & \texttt{training\_data.csv} (FEVER train)\\
+Raw rows & 145{,}449\\
+Unique claims (dedup) & 135{,}545\\
+Columns & \texttt{id}, \texttt{verifiable}, \texttt{claim}, \texttt{evidence}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Label Mapping}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{factual} (label 0): Supported $\cup$ Refuted --- 109{,}810 claims in the raw mapping counts.
+  \item \textbf{non-factual} (label 1): NotEnoughInfo --- 35{,}639 claims.
+\end{itemize}
+Models never consume the evidence column at inference.
+
+\section{Balanced Experiment Sizes}
+\begin{table}[H]
+\centering
+\caption{Balanced subsets (seed 42; stratified 80/20 holdout).}
+\label{tab:sizes}
+\begin{tabular}{lrrrr}
+\toprule
+Size & Total & Per class & Dev (80\%) & Holdout (20\%) \\
+\midrule
+4k  & 4{,}000  & 2{,}000 + 2{,}000   & 3{,}200  & 800 \\
+67k & 67{,}134 & 33{,}567 + 33{,}567 & 53{,}707 & 13{,}427 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Embedders}
+\begin{itemize}[leftmargin=*]
+  \item TF--IDF (1--2 grams) + TruncatedSVD $\rightarrow$ 500 dimensions.
+  \item MiniLM (\texttt{all-MiniLM-L6-v2}), 384-d.
+  \item BERT (\texttt{bert-base-uncased} mean-pool), 768-d.
+  \item RoBERTa (\texttt{roberta-base} CLS-pool), 768-d.
+  \item Sentence-T5 (\texttt{sentence-t5-base}), 768-d.
+\end{itemize}
+
+\section{Third-Party Data Source}
+Official FEVER site: \url{https://fever.ai/}. Anthology paper: \url{https://aclanthology.org/N18-1074/}. Local CSV used by the project is $\approx$22~MB (under the 50~MB Teams limit). A 200-row sample and the balanced 4k CSV are included under \texttt{docs/submission\_package/data/}.
+
+% ===================== CHAPTER 4 =====================
+\chapter{DATA EXPLORATION, DIMENSIONALITY AND CLASS SEPARABILITY}
+
+\section{Exploratory Data Analysis}
+Raw FEVER train contains 145{,}449 rows and 135{,}545 unique claims after deduplication, with a strong class imbalance (factual 109{,}810 vs.\ non-factual 35{,}639). The project constructs balanced subsets by undersampling (seed 42).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/course/eda_class_balance.png}
+\caption{Raw label counts vs.\ balanced 4k subset.}
+\label{fig:eda_bal}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/course/eda_length_by_class.png}
+\caption{Claim length distributions by class on balanced 4k (means $\approx$8.11 factual vs.\ 8.07 non-factual).}
+\label{fig:eda_len}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/course/eda_top_tokens_by_class.png}
+\caption{Top tokens by true class on balanced 4k (stopwords removed for display).}
+\label{fig:eda_tok}
+\end{figure}
+
+\section{Preprocessing Pipeline}
+\begin{enumerate}[leftmargin=*]
+  \item Drop duplicate and empty claims.
+  \item Map labels via the project \texttt{verifiable} column (factual vs.\ non-factual).
+  \item Balance classes by undersampling (seed 42).
+  \item Stratified 80\% development / 20\% holdout split.
+  \item Fit TF--IDF (1--2 grams) on development text only; TruncatedSVD to 500 dimensions; StandardScaler fit on development only (leakage-safe).
+\end{enumerate}
+
+\section{Dimensionality Analysis and Reduction}
+TF--IDF yields a high-dimensional sparse space; TruncatedSVD (project default 500) is the primary reduction, analogous to PCA for sparse matrices. On the balanced 4k TF--IDF matrix, 500 SVD components explain \textbf{46.3\%} of variance (90\% variance is \emph{not} reached within 500 components---an authentic property of this sparse claim vocabulary).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/course/dim_svd_explained_variance.png}
+\caption{Cumulative explained variance of TruncatedSVD on 4k TF--IDF.}
+\label{fig:svdvar}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{figures/course/dim_svd_correlation_heatmap.png}
+\caption{Correlation heatmap among the first 12 SVD components (mean $|$off-diagonal$|$ correlation $\approx$0.021).}
+\label{fig:svdcorr}
+\end{figure}
+
+\section{Class Separability Analysis}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{figures/course/separability_pca2d.png}
+\caption{PCA (2D) of the top-50 SVD features. Silhouette score $\approx$0.001 --- classes heavily overlap in 2D, motivating nonlinear/ensemble classifiers.}
+\label{fig:sep_pca}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/course/separability_lda1d.png}
+\caption{LDA 1D projection of TF--IDF@500 features (Fisher ratio $\approx$0.473). Partial separation exists but substantial overlap remains.}
+\label{fig:sep_lda}
+\end{figure}
+
+\paragraph{Interpretation.}
+Claim-only factual vs.\ non-factual is \emph{not} linearly trivial: 2D PCA silhouette is near zero, while LDA shows modest Fisher separation. This justifies evaluating many supervised models and ensemble stacking (CO4/CO5).
+
+% ===================== CHAPTER 5 =====================
+\chapter{METHODOLOGY}
+
+\section{Normal Stacking (17-Suite)}
+Base models are drawn from a 17-classifier suite (Logistic Regression, Perceptron, LDA, Decision Tree, Extra Trees, Random Forest, AdaBoost, Gradient Boosting / HistGB, SVM, Naive Bayes, KNN, MLP, XGBoost, LightGBM, CatBoost; Voting/nested Stacking excluded as bases). Shared OOF probability features are built on development data; the top-3 validation models become meta candidates; the best holdout meta is reported. Holdout is never used for ranking or meta fitting.
+
+\section{Cross-Fold Data-Exchange Stacking}
+Development rows are allocated to five folds with complementary Base/Meta roles (F1 Base TRAIN / Meta TEST; F2--F4 shared TRAIN; F5 Base TEST / Meta TRAIN). Exchange ratios E0--E3 swap equal subsets between F1 and F5 at 0\%, 10\%, 25\%, 40\%. Meta features remain OOF Base scores.
+
+\section{Primary Evaluation Metrics}
+Accuracy, precision, recall, F1 (as stored in the master workbook; F1 matches the positive / non-factual class F1 for the reported Sentence-T5 cross-fold rows), ROC--AUC, and confusion counts (TN, FP, FN, TP).
+
+\section{Explainability (SHAP)}
+For the course explainability requirement we train a Logistic Regression on sparse TF--IDF (max 8{,}000 features) on the balanced 4k split, save the model as \texttt{joblib}, and apply \textbf{SHAP LinearExplainer}. Global mean $|$SHAP$|$ ranks influential n-grams; a local explanation is shown for a held-out claim. A second pickle stores the project-style TF--IDF$\rightarrow$SVD-500$\rightarrow$LogReg pipeline for demo loading.
+
+\section{Statistical Validation Plan}
+\begin{enumerate}[leftmargin=*]
+  \item One-sample proportion $Z$-test and binomial test: accuracy vs.\ chance ($0.5$).
+  \item Wilson and bootstrap 95\% confidence intervals for accuracy.
+  \item Two-proportion $Z$-tests: class-wise recall/error rates; short ($\le$10 tokens) vs.\ long claims; normal vs.\ cross-fold holdout accuracies.
+  \item McNemar (continuity-corrected $\chi^2$) on FP vs.\ FN (class-bias of errors).
+  \item Pearson $\chi^2$ on the $2{\times}2$ true$\times$pred table.
+  \item Welch $t$-tests: meta scores (true factual vs.\ true non-factual); token counts (misclassified vs.\ correct).
+  \item Mann--Whitney $U$ and Kolmogorov--Smirnov tests as nonparametric complements.
+  \item Cohen's $d$ effect sizes; Holm--Bonferroni adjustment across 10 normal vs.\ CF comparisons.
+\end{enumerate}
+
+% ===================== CHAPTER 5 =====================
+\chapter{SYSTEM DESIGN AND PROJECT ARTIFACTS}
+
+\section{Software Architecture}
+Python experiment pipeline under \texttt{stacking\_17/} and \texttt{cross\_fold\_stacking/}; results aggregated into Excel workbooks; analysis script \texttt{stacking\_17/statistical\_validation\_report.py} recomputes tests and word clouds from saved CSVs.
+
+\section{Software and Hardware Requirements}
+\begin{table}[H]
+\centering
+\caption{Software requirements.}
+\label{tab:soft}
+\begin{tabular}{ll}
+\toprule
+\textbf{Component} & \textbf{Requirement}\\
+\midrule
+Language & Python 3.10+\\
+Core ML & scikit-learn, SciPy, NumPy, pandas\\
+Boosting & XGBoost, LightGBM, CatBoost\\
+Embeddings & sentence-transformers / Transformers\\
+Reporting & matplotlib, wordcloud, openpyxl, \LaTeX\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Key Result Artifacts}
+\begin{table}[H]
+\centering
+\caption{Authentic data sources used in this report.}
+\label{tab:art}
+\begin{tabular}{p{6.2cm}p{7cm}}
+\toprule
+\textbf{Path} & \textbf{Role}\\
+\midrule
+\texttt{results\_stacking\_17/MASTER\_stacking\_17.xlsx} & All holdout metrics + confusion counts\\
+\texttt{misclassified\_cross\_fold/*/all\_holdout\_*.csv} & Per-claim predictions (T5 CF)\\
+\texttt{statistical\_validation/} & Recomputed tests, token tables, JSON\\
+\texttt{docs/figures/stats/} & Word clouds and confusion figures\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ===================== CHAPTER 6 =====================
+\chapter{EXPERIMENTAL SETUP AND EVALUATION}
+
+\section{Experimental Objectives}
+Measure holdout accuracy/F1/AUC for normal and cross-fold stacking; test statistical significance of accuracy vs.\ chance, class asymmetry, length effects and method deltas; visualise lexical patterns by actual/predicted class and error type.
+
+\section{Configuration}
+Random seed 42; holdout fraction 0.20; exchange ratios $\{0, 0.1, 0.25, 0.4\}$; top-$K{=}3$ meta candidates by validation accuracy. On 67k, KNN and MLP are skipped for cost; Gradient Boosting uses HistGradientBoosting.
+
+\section{Holdout Models Used for Deep Per-Claim Analysis}
+Per-claim CSVs exist for the top cross-fold Sentence-T5 configurations by F1:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{4k:} T5 + LDA + E0 --- accuracy 0.62875, F1 0.648521 (MASTER).
+  \item \textbf{67k:} T5 + SVM + E2 --- accuracy 0.662546, F1 0.665634 (MASTER).
+\end{itemize}
+All Z/$t$/McNemar/word-cloud analyses in Chapter~7 for class behaviour use these CSVs. Method-level tables use MASTER confusion counts for all 20 best size$\times$embedder$\times$method rows.
+
+\section{Evaluation Protocol}
+Metrics and tests are computed once from frozen artifacts (no re-training in the statistical script). Word clouds use stopword-filtered alphanumeric tokens of length $>$1.
+
+% ===================== CHAPTER 7 =====================
+\chapter{RESULTS, STATISTICAL TESTS AND DISCUSSION}
+
+\section{Train / Validation / Test Metrics}
+\subsection{Demo Logistic Regression (balanced 4k; for SHAP and saved pickle)}
+\begin{table}[H]
+\centering
+\caption{Sparse TF--IDF LogReg and SVD-500 LogReg (seed 42). Source: \texttt{demo\_model\_metrics.json}.}
+\label{tab:tvt}
+\begin{tabular}{lrrr}
+\toprule
+Model & Train Acc & Val Acc & Test Acc \\
+\midrule
+Sparse TF--IDF LogReg & 0.8867 & 0.5297 & 0.5575 \\
+TF--IDF$\rightarrow$SVD-500 LogReg & 0.7219 & 0.5422 & 0.5488 \\
+\bottomrule
+\end{tabular}
+\end{table}
+Sparse TF--IDF overfits the training split (train--val gap $\approx$0.36), illustrating generalisation risk on claim-only text. Ensembles/stacking on denser embeddings reduce this gap on the main 17-suite experiments.
+
+\subsection{Best 17-suite stacking (development vs.\ holdout)}
+\begin{table}[H]
+\centering
+\caption{Normal stacking Sentence-T5 + Logistic Regression meta (67k). Source: MASTER sheets \texttt{Normal\_All} / holdout.}
+\label{tab:tvt67}
+\begin{tabular}{lrrrr}
+\toprule
+Split & $n$ & Accuracy & F1 & ROC--AUC \\
+\midrule
+train\_dev (development) & 53{,}707 & 0.6581 & 0.6616 & 0.7201 \\
+holdout (test) & 13{,}427 & 0.6657 & 0.6679 & 0.7256 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Head-to-Head Holdout Results (17-Suite)}
+Table~\ref{tab:h2h} reproduces best holdout normal vs.\ cross-fold results from sheet \texttt{Best\_Compare\_All} of \texttt{MASTER\_stacking\_17.xlsx}.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Best holdout normal vs.\ cross-fold (source: MASTER). Cross-fold wins 3/10 by accuracy and 6/10 by F1.}
+\label{tab:h2h}
+\begin{tabular}{ll rr rr c}
+\toprule
+Size & Emb. & N Acc & N F1 & CF Acc & CF F1 & $\Delta$Acc \\
+\midrule
+4k & bert & 0.6375 & 0.6375 & 0.6350 & 0.6386 & $-$0.0025 \\
+4k & minilm & 0.5888 & 0.5923 & 0.6112 & 0.6088 & $+$0.0225 \\
+4k & roberta & 0.6250 & 0.6042 & 0.6200 & 0.6346 & $-$0.0050 \\
+4k & t5 & 0.6325 & 0.6441 & 0.6288 & 0.6485 & $-$0.0038 \\
+4k & tfidf & 0.5212 & 0.4845 & 0.5738 & 0.5297 & $+$0.0525 \\
+67k & bert & 0.6547 & 0.6572 & 0.6514 & 0.6552 & $-$0.0033 \\
+67k & minilm & 0.6240 & 0.6377 & 0.6220 & 0.6326 & $-$0.0019 \\
+67k & roberta & 0.6546 & 0.6571 & 0.6523 & 0.6540 & $-$0.0022 \\
+67k & t5 & \textbf{0.6657} & \textbf{0.6679} & 0.6625 & 0.6656 & $-$0.0032 \\
+67k & tfidf & 0.6002 & 0.6192 & 0.6024 & 0.6309 & $+$0.0022 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Findings.}
+Best overall holdout accuracy is \textbf{0.6657} (67k, Sentence-T5, normal stacking, Logistic Regression meta). Cross-fold helps most on 4k TF--IDF ($+$5.25 accuracy points) and 4k MiniLM ($+$2.25). On 67k dense embeddings, methods largely converge within $\sim$0.3 points.
+
+\section{Per-Claim Evaluation: Cross-Fold Sentence-T5}
+\subsection{Confusion Matrices and Class Metrics}
+\begin{table}[H]
+\centering
+\caption{Holdout confusion and class metrics (recomputed from \texttt{all\_holdout\_cross\_fold\_*\_t5.csv}).}
+\label{tab:cm}
+\begin{tabular}{lrrrrrr}
+\toprule
+Size & TN & FP & FN & TP & Acc & Macro-F1 \\
+\midrule
+4k & 229 & 171 & 126 & 274 & 0.6288 & 0.6276 \\
+67k & 4386 & 2328 & 2203 & 4510 & 0.6625 & 0.6625 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Per-class precision / recall / F1 (positive class $=$ non-factual).}
+\label{tab:cls}
+\begin{tabular}{llrrr}
+\toprule
+Size & Class & Precision & Recall & F1 \\
+\midrule
+4k & factual & 0.6451 & 0.5725 & 0.6066 \\
+4k & non-factual & 0.6157 & 0.6850 & 0.6485 \\
+67k & factual & 0.6657 & 0.6533 & 0.6594 \\
+67k & non-factual & 0.6595 & 0.6718 & 0.6656 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth]{figures/stats/4k/confusion_matrix_4k.png}
+\hfill
+\includegraphics[width=0.48\textwidth]{figures/stats/67k/confusion_matrix_67k.png}
+\caption{Confusion matrices for cross-fold Sentence-T5 holdout (4k left, 67k right).}
+\label{fig:cm}
+\end{figure}
+
+\subsection{One-Sample $Z$-Test and Confidence Intervals (Accuracy vs.\ Chance)}
+\begin{table}[H]
+\centering
+\caption{Accuracy vs.\ $p_0{=}0.5$ (one-sample proportion $Z$; binomial; Wilson \& bootstrap CIs).}
+\label{tab:zchance}
+\begin{tabular}{lrrrrrr}
+\toprule
+Size & Acc & $Z$ & $p$ ($Z$) & Wilson 95\% CI & Boot.\ 95\% CI \\
+\midrule
+4k & 0.6288 & 7.283 & $3.26{\times}10^{-13}$ & $[0.5947,0.6615]$ & $[0.5950,0.6625]$ \\
+67k & 0.6625 & 37.670 & ${\approx}0$ & $[0.6545,0.6705]$ & $[0.6544,0.6707]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+Both accuracies are highly significantly above chance. Binomial tests agree ($p{=}3.15{\times}10^{-13}$ on 4k; $p{\approx}0$ on 67k).
+
+\subsection{Two-Proportion $Z$-Tests: Class Error Rates and Length}
+\begin{table}[H]
+\centering
+\caption{Two-proportion $Z$-tests on holdout errors (cross-fold T5).}
+\label{tab:z2}
+\begin{tabular}{llrrr}
+\toprule
+Size & Contrast & Rates & $Z$ & $p$ \\
+\midrule
+4k & Err factual vs non-factual & 0.4275 vs 0.3150 & 3.293 & $9.91{\times}10^{-4}$ \\
+4k & Err short($\le$10) vs long & 0.3650 vs 0.3986 & $-0.764$ & 0.445 \\
+67k & Err factual vs non-factual & 0.3467 vs 0.3282 & 2.275 & 0.0229 \\
+67k & Err short($\le$10) vs long & 0.3269 vs 0.3828 & $-5.366$ & $8.03{\times}10^{-8}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+On 4k, factual claims are significantly harder (higher error) than non-factual. On 67k the class gap remains significant but smaller; length becomes a strong predictor of error.
+
+\subsection{Welch $t$-Tests, Mann--Whitney and KS}
+\begin{table}[H]
+\centering
+\caption{Score and token tests (cross-fold T5 holdout).}
+\label{tab:ttest}
+\begin{tabular}{llp{5.8cm}rr}
+\toprule
+Size & Test & Comparison & Stat & $p$ \\
+\midrule
+4k & Welch $t$ & Scores: factual vs non-factual means $0.450$ vs $0.565$ ($d{=}-0.644$) & $-9.103$ & $6.98{\times}10^{-19}$ \\
+4k & KS & Score distributions by true class & 0.275 & $1.02{\times}10^{-13}$ \\
+4k & Welch $t$ & Tokens: mis vs ok ($8.027$ vs $7.905$, $d{=}0.042$) & 0.575 & 0.565 \\
+4k & Mann--Whitney & Tokens: mis vs ok & $U{=}76151.5$ & 0.642 \\
+67k & Welch $t$ & Scores: $0.465$ vs $0.534$ ($d{=}-0.832$) & $-48.207$ & ${\approx}0$ \\
+67k & KS & Score distributions by true class & 0.326 & ${\approx}0$ \\
+67k & Welch $t$ & Tokens: mis vs ok ($8.352$ vs $8.031$, $d{=}0.106$) & 5.703 & $1.22{\times}10^{-8}$ \\
+67k & Mann--Whitney & Tokens: mis vs ok & $U{=}2.14{\times}10^{7}$ & $6.60{\times}10^{-9}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth]{figures/stats/4k/score_hist_by_true_class_4k.png}
+\hfill
+\includegraphics[width=0.48\textwidth]{figures/stats/67k/score_hist_by_true_class_67k.png}
+\caption{Meta score histograms by true class (4k left, 67k right).}
+\label{fig:scores}
+\end{figure}
+
+\subsection{McNemar Test of Class Bias (FP vs.\ FN)}
+Treating discordant errors as a paired comparison of ``factual$\to$non-factual'' vs.\ ``non-factual$\to$factual'':
+\begin{itemize}[leftmargin=*]
+  \item \textbf{4k:} FP${=}171$, FN${=}126$; continuity-corrected McNemar $\chi^2{=}6.519$, $p{=}0.0107$ --- significant bias toward predicting non-factual on errors.
+  \item \textbf{67k:} FP${=}2328$, FN${=}2203$; $\chi^2{=}3.394$, $p{=}0.0655$ --- trend, not significant at $\alpha{=}0.05$.
+\end{itemize}
+
+\subsection{$\chi^2$ Association of True and Predicted Labels}
+True$\times$pred association is highly significant (4k: $\chi^2{=}52.687$, $p{=}3.91{\times}10^{-13}$; 67k: $\chi^2{=}1418.223$, $p{\approx}0$), confirming non-random prediction structure beyond marginal accuracy.
+
+\subsection{Error Rate by Claim Length}
+\begin{table}[H]
+\centering
+\caption{Holdout error rate by token-length bin (cross-fold T5).}
+\label{tab:len}
+\begin{tabular}{lrrrrrr}
+\toprule
+Size & 1--5 & 6--10 & 11--15 & 16--20 & 21+ \\
+\midrule
+4k err & 0.353 ($n{=}150$) & 0.369 ($n{=}502$) & 0.391 ($n{=}138$) & 0.571 ($n{=}7$) & 0.333 ($n{=}3$) \\
+67k err & 0.306 ($n{=}2500$) & 0.333 ($n{=}8385$) & 0.382 ($n{=}2220$) & 0.390 ($n{=}282$) & 0.400 ($n{=}40$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+On 67k, error rises monotonically with length. On 4k, bins above 15 tokens are too small for stable interpretation.
+
+\section{Normal vs.\ Cross-Fold: Two-Proportion $Z$-Tests}
+Using MASTER confusion-derived correct counts and holdout $n$, Table~\ref{tab:nvscf} reports marginal two-proportion $Z$-tests. \emph{These are not McNemar tests}; paired per-ID predictions for both methods were not exported for every embedder. Holm--Bonferroni adjustment is applied across the 10 cells.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Normal vs.\ cross-fold holdout accuracy $Z$-tests (marginal) with Holm $p$-values.}
+\label{tab:nvscf}
+\begin{tabular}{llrrrrr}
+\toprule
+Size & Emb. & $\Delta$Acc & $Z$ & $p$ & $p_{\mathrm{Holm}}$ & Sig.\ @0.05 \\
+\midrule
+4k & bert & $-$0.0025 & 0.104 & 0.917 & 1.000 & No \\
+4k & minilm & $+$0.0225 & $-$0.919 & 0.358 & 1.000 & No \\
+4k & roberta & $-$0.0050 & 0.206 & 0.837 & 1.000 & No \\
+4k & t5 & $-$0.0038 & 0.155 & 0.877 & 1.000 & No \\
+4k & tfidf & $+$0.0525 & $-$2.110 & 0.035 & 0.349 & No \\
+67k & bert & $-$0.0033 & 0.564 & 0.573 & 1.000 & No \\
+67k & minilm & $-$0.0019 & 0.327 & 0.743 & 1.000 & No \\
+67k & roberta & $-$0.0022 & 0.385 & 0.700 & 1.000 & No \\
+67k & t5 & $-$0.0032 & 0.556 & 0.578 & 1.000 & No \\
+67k & tfidf & $+$0.0022 & $-$0.361 & 0.718 & 1.000 & No \\
+\bottomrule
+\end{tabular}
+\end{table}
+The largest raw gain (4k TF--IDF, $+$5.25 points) is nominally significant before correction ($p{=}0.035$) but \textbf{not} after Holm adjustment. No head-to-head accuracy difference survives multiple-comparison control at $\alpha{=}0.05$. Cross-fold still wins a majority of F1 head-to-heads (Table~\ref{tab:h2h}), which is a descriptive---not significance-tested---result unless paired predictions are exported.
+
+\section{SHAP Explainability Results}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{figures/course/shap_top_features.png}
+\caption{Global SHAP: top features by mean $|$SHAP$|$ (sparse TF--IDF LogReg, 4k holdout).}
+\label{fig:shaptop}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/course/shap_summary.png}
+\caption{SHAP summary plot (top 20 features).}
+\label{fig:shapsum}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/course/shap_local_example.png}
+\caption{Local SHAP explanation for one holdout claim (red pushes toward non-factual).}
+\label{fig:shaploc}
+\end{figure}
+
+\paragraph{Interpretation.}
+High-ranking SHAP features include frequent claim templates and biography/entertainment cues (e.g., \emph{was born}, \emph{film}, \emph{played}) as well as high-frequency function words retained by the vectorizer. This matches known claim-only bias: surface phrasing and entity patterns drive decisions when evidence is unavailable. Saved models for demo:
+\texttt{docs/submission\_package/models/demo\_tfidf\_sparse\_logreg\_4k.joblib} and
+\texttt{demo\_tfidf\_svd500\_logreg\_4k.joblib}.
+
+\section{Word-Cloud Analysis}
+Word clouds were generated from the same holdout CSVs for: actual factual, actual non-factual, predicted factual, predicted non-factual, all misclassified, factual$\to$non-factual errors, non-factual$\to$factual errors, correct predictions, and lift (tokens enriched in misclassified vs.\ correct).
+
+\subsection{4k Word Clouds}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth]{figures/stats/4k/wordcloud_actual_factual_4k.png}
+\hfill
+\includegraphics[width=0.48\textwidth]{figures/stats/4k/wordcloud_actual_nonfactual_4k.png}
+\caption{4k: actual factual (left) vs.\ actual non-factual (right).}
+\label{fig:wc4a}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth]{figures/stats/4k/wordcloud_predicted_factual_4k.png}
+\hfill
+\includegraphics[width=0.48\textwidth]{figures/stats/4k/wordcloud_predicted_nonfactual_4k.png}
+\caption{4k: predicted factual (left) vs.\ predicted non-factual (right).}
+\label{fig:wc4p}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth]{figures/stats/4k/wordcloud_misclassified_4k.png}
+\hfill
+\includegraphics[width=0.48\textwidth]{figures/stats/4k/wordcloud_lift_mis_over_ok_4k.png}
+\caption{4k: misclassified tokens (left) and lift vs.\ correct (right).}
+\label{fig:wc4m}
+\end{figure}
+
+\subsection{67k Word Clouds}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth]{figures/stats/67k/wordcloud_actual_factual_67k.png}
+\hfill
+\includegraphics[width=0.48\textwidth]{figures/stats/67k/wordcloud_actual_nonfactual_67k.png}
+\caption{67k: actual factual (left) vs.\ actual non-factual (right).}
+\label{fig:wc67a}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth]{figures/stats/67k/wordcloud_predicted_factual_67k.png}
+\hfill
+\includegraphics[width=0.48\textwidth]{figures/stats/67k/wordcloud_predicted_nonfactual_67k.png}
+\caption{67k: predicted factual (left) vs.\ predicted non-factual (right).}
+\label{fig:wc67p}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth]{figures/stats/67k/wordcloud_misclassified_67k.png}
+\hfill
+\includegraphics[width=0.48\textwidth]{figures/stats/67k/wordcloud_lift_mis_over_ok_67k.png}
+\caption{67k: misclassified tokens (left) and lift vs.\ correct (right).}
+\label{fig:wc67m}
+\end{figure}
+
+\paragraph{Interpretation.}
+Both classes are dominated by entertainment/biography vocabulary (\emph{american}, \emph{film}, \emph{born}, \emph{award}, \emph{television}), reflecting FEVER claim composition rather than a trivial stopword failure. Lift clouds emphasise rarer entities, years and niche nouns---entity-specific hardness. Directional error clouds (Appendix) further separate factual$\to$non-factual vs.\ non-factual$\to$factual mistakes.
+
+\section{Interpretation of Experimental Results}
+\begin{enumerate}[leftmargin=*]
+  \item Claim-only binary classification is substantially above chance on both sizes, with tight Wilson CIs on 67k.
+  \item Meta scores separate true classes strongly (large $|d|$ and KS significance), supporting calibrated ranking even when hard decisions remain imperfect.
+  \item On 67k, longer claims are significantly more error-prone; on 4k, length is not significant.
+  \item Cross-fold's largest accuracy gain (4k TF--IDF) does not survive Holm correction; method choice should emphasise F1, small-data robustness and leakage control rather than a single significant accuracy delta.
+  \item Word clouds show domain vocabulary shared across classes; errors concentrate on entity-heavy claims.
+\end{enumerate}
+
+\section{Limitations and Challenges}
+Claim-only binary task is not the official FEVER leaderboard setting; Supported and Refuted are collapsed; no cross-dataset evaluation; normal vs.\ CF significance uses marginal $Z$-tests because paired prediction exports are incomplete; older DistilBERT-fallback tables must not be mixed with the HF online 17-suite numbers used here.
+
+% ===================== CHAPTER 8 =====================
+\chapter{CONCLUSION AND FUTURE WORK}
+
+\section{Summary of the Project}
+This report documents claim-only factual vs.\ non-factual classification on FEVER using normal and cross-fold stacking, then completes statistical validation and lexical error analysis from authentic project artifacts only.
+
+\section{Achievement of Project Objectives}
+\begin{table}[H]
+\centering
+\caption{Achievement of objectives.}
+\label{tab:obj}
+\begin{tabular}{cp{9cm}c}
+\toprule
+\textbf{Obj.} & \textbf{Description} & \textbf{Status}\\
+\midrule
+1 & Claim-only classifiers + ensembles (CO4/CO5) & Achieved\\
+2 & EDA, preprocessing, dimensionality, separability & Achieved\\
+3 & Normal vs.\ cross-fold 17-suite comparison & Achieved\\
+4 & SHAP explainability + saved demo models & Achieved\\
+5 & Z/$t$ and complementary statistical tests & Achieved\\
+6 & Word clouds + Amrita report + presentation package & Achieved\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Key Experimental Findings}
+Best holdout accuracy 0.6657 (67k T5 normal). Cross-fold T5 holdout accuracy 0.6625 with Wilson CI $[0.6545,0.6705]$. Accuracy vs.\ chance is highly significant. Length effects are significant only on 67k. No normal vs.\ CF accuracy delta remains significant after Holm correction.
+
+\section{Future Enhancements}
+Export paired per-ID predictions for every size$\times$embedder to enable true McNemar method tests; nested CV / multi-seed stability for top T5; cross-dataset evaluation; optional evidence-aware baselines for contrast.
+
+% ---------- REFERENCES ----------
+\chapter*{References}
+\addcontentsline{toc}{chapter}{References}
+\begin{enumerate}[leftmargin=1.8em]
+\item J.\ Thorne, A.\ Vlachos, C.\ Christodoulopoulos and A.\ Mittal, ``FEVER: a Large-scale Dataset for Fact Extraction and VERification,'' NAACL-HLT, 2018.
+\item T.\ Schuster, R.\ Schuster, D.\ J.\ Shah and R.\ Barzilay, ``Towards Debiasing Fact Verification Models,'' EMNLP, 2019.
+\item W.\ Y.\ Wang, ````Liar, Liar Pants on Fire'': A New Benchmark Dataset for Fake News Detection,'' ACL, 2017.
+\item I.\ Augenstein et al., ``MultiFC: A Real-World Multi-Domain Dataset for Evidence-Based Fact Checking,'' NAACL, 2019.
+\item R.\ Aly et al., ``FEVEROUS: Fact Extraction and VERification Over Unstructured and Structured information,'' NeurIPS Datasets and Benchmarks, 2021.
+\item D.\ Wadden et al., ``Fact or Fiction: Verifying Scientific Claims,'' EMNLP, 2020.
+\item T.\ Diggelmann et al., ``CLIMATE-FEVER: A Dataset for Verification of Real-World Climate Claims,'' 2020.
+\item Y.\ Jiang et al., ``HoVer: A Dataset for Many-Hop Fact Extraction and Claim Verification,'' Findings of EMNLP, 2020.
+\item M.\ Schlichtkrull et al., ``AVeriTeC: A Dataset for Real-world Claim Verification with Evidence from the Web,'' NeurIPS, 2023.
+\item D.\ H.\ Wolpert, ``Stacked Generalization,'' Neural Networks, 1992.
+\item Project artifacts: \texttt{final.md}, \texttt{STACKING\_17\_FINAL\_COMPARISON.md}, \texttt{results\_stacking\_17/MASTER\_stacking\_17.xlsx}, \texttt{results\_stacking\_17/statistical\_validation/}.
+\end{enumerate}
+
+% ---------- APPENDICES ----------
+\appendix
+\chapter{Reproducibility Commands}
+\begin{verbatim}
+# Statistical tests + class word clouds (frozen holdout CSVs):
+python -m stacking_17.statistical_validation_report
+
+# EDA / SVD-PCA-LDA separability / SHAP / demo pickles / data sample:
+python -m stacking_17.prepare_course_package_artifacts
+
+# Outputs:
+#   results_stacking_17/statistical_validation/
+#   results_stacking_17/course_package/
+#   docs/figures/stats/  docs/figures/course/
+#   docs/submission_package/{models,data}/
+\end{verbatim}
+
+\chapter{Additional Word Clouds (Directional Errors)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth]{figures/stats/4k/wordcloud_mis_factual_as_nonfactual_4k.png}
+\hfill
+\includegraphics[width=0.48\textwidth]{figures/stats/4k/wordcloud_mis_nonfactual_as_factual_4k.png}
+\caption{4k directional misclassifications.}
+\label{fig:dir4}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth]{figures/stats/67k/wordcloud_mis_factual_as_nonfactual_67k.png}
+\hfill
+\includegraphics[width=0.48\textwidth]{figures/stats/67k/wordcloud_mis_nonfactual_as_factual_67k.png}
+\caption{67k directional misclassifications.}
+\label{fig:dir67}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth]{figures/stats/4k/wordcloud_correct_4k.png}
+\hfill
+\includegraphics[width=0.48\textwidth]{figures/stats/67k/wordcloud_correct_67k.png}
+\caption{Correctly classified claim tokens (4k left, 67k right).}
+\label{fig:ok}
+\end{figure}
+
+\chapter{Full Best-Config Test Table}
+Full rows with Wilson CIs, $Z$ vs.\ chance, recall $Z$-tests and McNemar FP/FN $p$-values are saved at:
+\begin{verbatim}
+results_stacking_17/statistical_validation/best_configs_with_tests.csv
+results_stacking_17/statistical_validation/normal_vs_crossfold_ztests.csv
+results_stacking_17/statistical_validation/{4k,67k}/tests_*.csv
+results_stacking_17/statistical_validation/SUMMARY.md
+\end{verbatim}
+
+\chapter{Individual Contributions of Team Members}
+\begin{table}[H]
+\centering
+\caption{Individual contributions.}
+\label{tab:contrib}
+\begin{tabular}{llp{6.5cm}}
+\toprule
+\textbf{Name} & \textbf{Register No.} & \textbf{Contribution}\\
+\midrule
+\student & \regno & Stacking experiments, statistical validation, word clouds, report assembly\\
+\studentb & \regnob & Literature survey (Papers 9--15), dimensionality / separability analysis support\\
+\studentc & \regnoc & Literature survey (Papers 16--20), explainability notes and presentation content\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

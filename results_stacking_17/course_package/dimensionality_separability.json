@@ -1,0 +1,13 @@
+{
+  "svd_dim": 500,
+  "cum_var_at_500": 0.46285443158403156,
+  "components_for_90pct": 501,
+  "components_for_95pct": 501,
+  "pca2_var_ratio": [
+    0.031095094662295354,
+    0.020702103081446353
+  ],
+  "silhouette_pca2": 0.0011662823581259296,
+  "lda_fisher_ratio": 0.4727873233804352,
+  "mean_abs_corr_offdiag_svd12": 0.021004155193793526
+}

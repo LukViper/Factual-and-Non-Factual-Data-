@@ -1,0 +1,22 @@
+{
+  "raw_rows": 145449,
+  "raw_unique_claims": 135545,
+  "raw_label_counts": {
+    "factual": 109810,
+    "non-factual": 35639
+  },
+  "balanced_4k_total": 4000,
+  "balanced_per_class": 2000,
+  "mean_tokens_factual": 8.109,
+  "mean_tokens_nonfactual": 8.0715,
+  "median_tokens_factual": 8.0,
+  "median_tokens_nonfactual": 7.0,
+  "preprocessing": [
+    "Drop duplicate claims",
+    "Drop empty claims",
+    "Map factual=Supported\u222aRefuted (verifiable column), non-factual=NEI",
+    "Balance by undersampling majority class (seed 42)",
+    "Stratified 80/20 development/holdout split",
+    "TF-IDF 1-2 grams \u2192 TruncatedSVD 500 \u2192 StandardScaler (fit on development only)"
+  ]
+}

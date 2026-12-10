@@ -1,7 +1,7 @@
 {
   "size": "67k",
   "embedder": "t5",
-  "feature_name": "t5 (disk cache)",
+  "feature_name": "Sentence-T5",
   "n_dev": 53707,
   "n_holdout": 13427,
   "X_dev_shape": "(53707, 768)",
