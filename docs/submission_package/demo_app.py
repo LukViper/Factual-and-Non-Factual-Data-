@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Interactive Streamlit Demo for 23CSE301 Term Project: FEVER Claim Verification."""
+"""Interactive Streamlit Demo for 23CSE301 Term Project: FEVER Claim Verification (Sentence-T5)."""
 from __future__ import annotations
 
 import html
@@ -12,18 +12,16 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import streamlit as st
+from sentence_transformers import SentenceTransformer
 
 # Paths
 PKG_DIR = Path(__file__).resolve().parent
 DOCS_DIR = PKG_DIR.parent
 REPO_DIR = DOCS_DIR.parent
 
-SPARSE_MODEL_PATH = PKG_DIR / "models" / "demo_tfidf_sparse_logreg_4k.joblib"
-SHAP_BG_4K_PATH = PKG_DIR / "models" / "demo_shap_bg_4k.joblib"
-SPARSE_67K_MODEL_PATH = PKG_DIR / "models" / "demo_tfidf_sparse_logreg_67k.joblib"
-SVD_MODEL_PATH = PKG_DIR / "models" / "demo_tfidf_svd500_logreg_4k.joblib"
+T5_4K_MODEL_PATH = PKG_DIR / "models" / "demo_t5_logreg_4k.joblib"
+T5_67K_MODEL_PATH = PKG_DIR / "models" / "demo_t5_logreg_67k.joblib"
 SAMPLE_CSV_PATH = PKG_DIR / "data" / "fever_balanced_4k_sample_200.csv"
-METRICS_JSON_PATH = REPO_DIR / "results_stacking_17" / "course_package" / "demo_model_metrics.json"
 
 STATS_DIR = REPO_DIR / "results_stacking_17" / "statistical_validation"
 BEST_CONFIGS_CSV = STATS_DIR / "best_configs_with_tests.csv"
@@ -42,104 +40,109 @@ COURSE_FIG_DIR = DOCS_DIR / "figures" / "course"
 STATS_4K_FIG_DIR = DOCS_DIR / "figures" / "stats" / "4k"
 STATS_67K_FIG_DIR = DOCS_DIR / "figures" / "stats" / "67k"
 
+EMBEDDER_NAME = "sentence-transformers/sentence-t5-base"
+
 
 st.set_page_config(
-    page_title="FEVER Claim Verification — 23CSE301",
+    page_title="FEVER Claim Verification (Sentence-T5) — 23CSE301",
     page_icon="🔍",
     layout="wide",
 )
 
 
-@st.cache_resource
-def load_models():
-    sparse_pipe = joblib.load(SPARSE_MODEL_PATH)
-    svd_bundle = joblib.load(SVD_MODEL_PATH)
-    return sparse_pipe, svd_bundle
+@st.cache_resource(show_spinner="Loading Sentence-T5 encoder (sentence-t5-base)...")
+def load_t5_encoder() -> SentenceTransformer:
+    return SentenceTransformer(EMBEDDER_NAME)
 
 
 @st.cache_resource
-def load_shap_models():
-    pipe_4k = joblib.load(SPARSE_MODEL_PATH)
-    bg_4k = joblib.load(SHAP_BG_4K_PATH) if SHAP_BG_4K_PATH.exists() else None
-    bundle_67k = joblib.load(SPARSE_67K_MODEL_PATH) if SPARSE_67K_MODEL_PATH.exists() else None
-    return pipe_4k, bg_4k, bundle_67k
+def load_t5_models():
+    bundle_67k = joblib.load(T5_67K_MODEL_PATH)
+    bundle_4k = joblib.load(T5_4K_MODEL_PATH)
+    return bundle_67k, bundle_4k
 
 
-def compute_linear_shap(pipe, mean_x: np.ndarray, base_value: float, claim: str):
-    """Exact LinearSHAP for independent TF-IDF features: phi_i = w_i * (x_i - E[x_i])."""
-    tfidf = pipe.named_steps["tfidf"]
-    clf = pipe.named_steps["clf"]
-    X = tfidf.transform([claim])
-    pred = int(clf.predict(X)[0])
-    proba = clf.predict_proba(X)[0]
-    log_odds = float(clf.decision_function(X)[0])
-
-    feature_names = np.array(tfidf.get_feature_names_out())
-    w = clf.coef_[0]
-    x_dense = X.toarray().ravel()
-    shap_vals = w * (x_dense - mean_x)
-
-    nz_indices = X.nonzero()[1]
-    rows = []
-    for idx in nz_indices:
-        phi = float(shap_vals[idx])
-        rows.append(
-            {
-                "word / n-gram": str(feature_names[idx]),
-                "tfidf": float(x_dense[idx]),
-                "model_weight": float(w[idx]),
-                "shap_value": phi,
-                "direction": "NON-FACTUAL (+)" if phi > 0 else "FACTUAL (-)",
-            }
-        )
-    df = pd.DataFrame(rows)
-    if not df.empty:
-        df = df.reindex(df["shap_value"].abs().sort_values(ascending=False).index).reset_index(drop=True)
+def predict_t5_from_vec(bundle: dict, vec: np.ndarray):
+    pipe = bundle["pipe"]
+    X = vec.reshape(1, -1)
+    pred = int(pipe.predict(X)[0])
+    proba = pipe.predict_proba(X)[0]
+    log_odds = float(pipe.decision_function(X)[0])
     return {
         "pred": pred,
         "p_factual": float(proba[0]),
         "p_nonfactual": float(proba[1]),
-        "base_value": float(base_value),
         "log_odds": log_odds,
-        "shap_df": df,
     }
 
 
-def render_highlighted_claim(claim: str, shap_df: pd.DataFrame) -> str:
-    """Highlight each word in the claim by its SHAP contribution (green=factual, red=non-factual)."""
-    if shap_df.empty:
-        return f"<div style='padding:10px;border-radius:8px;background:#1e2129;'>{html.escape(claim)}</div>"
+def compute_t5_word_occlusion(
+    encoder: SentenceTransformer,
+    bundle: dict,
+    claim: str,
+    full_vec: np.ndarray | None = None,
+):
+    """Leave-one-word-out attribution using Sentence-T5 embeddings.
+    Positive delta_log_odds => word pushes toward NON-FACTUAL; negative => pushes toward FACTUAL.
+    """
+    words = re.findall(r"\S+", claim.strip())
+    if not words:
+        return pd.DataFrame(), None
 
-    token_scores: dict[str, float] = {}
-    for _, row in shap_df.iterrows():
-        tok = str(row["word / n-gram"]).lower()
-        phi = float(row["shap_value"])
-        parts = tok.split()
-        # Distribute bigram SHAP equally across its constituent words, sum with unigram SHAP
-        share = phi / len(parts)
-        for p in parts:
-            token_scores[p] = token_scores.get(p, 0.0) + share
+    texts = [claim]
+    for i in range(len(words)):
+        occluded = " ".join(w for j, w in enumerate(words) if j != i).strip()
+        texts.append(occluded if occluded else " ")
 
-    max_abs = max((abs(v) for v in token_scores.values()), default=1e-6) or 1e-6
-    pieces = re.findall(r"\w+|[^\w\s]+|\s+", claim)
+    if full_vec is not None and len(words) > 0:
+        occ_vecs = encoder.encode(texts[1:], normalize_embeddings=False, show_progress_bar=False)
+        vecs = np.vstack([full_vec.reshape(1, -1), occ_vecs])
+    else:
+        vecs = encoder.encode(texts, normalize_embeddings=False, show_progress_bar=False)
+
+    pipe = bundle["pipe"]
+    scores = pipe.decision_function(vecs)
+    probas = pipe.predict_proba(vecs)
+    base_score = float(scores[0])
+    base_p_non = float(probas[0, 1])
+
+    rows = []
+    for i, w in enumerate(words):
+        delta_lo = base_score - float(scores[i + 1])
+        delta_p = base_p_non - float(probas[i + 1, 1])
+        rows.append(
+            {
+                "word": w,
+                "delta_log_odds": delta_lo,
+                "delta_prob": delta_p,
+                "direction": "NON-FACTUAL (+)" if delta_lo > 0 else "FACTUAL (-)",
+            }
+        )
+    df = pd.DataFrame(rows)
+    df_sorted = df.reindex(df["delta_log_odds"].abs().sort_values(ascending=False).index).reset_index(drop=True)
+    return df, df_sorted
+
+
+def render_highlighted_claim_t5(words_df: pd.DataFrame) -> str:
+    """Highlight each word in order by its Sentence-T5 leave-one-out delta_log_odds."""
+    if words_df.empty:
+        return ""
+    max_abs = max(float(words_df["delta_log_odds"].abs().max()), 1e-6)
     html_parts = []
-    for piece in pieces:
-        key = piece.lower()
-        if key in token_scores:
-            val = token_scores[key]
-            alpha = min(0.75, 0.18 + 0.57 * (abs(val) / max_abs))
-            bg = f"rgba(220, 53, 69, {alpha:.2f})" if val > 0 else f"rgba(40, 167, 69, {alpha:.2f})"
-            tip = f"SHAP: {val:+.4f} ({'Non-Factual' if val > 0 else 'Factual'})"
-            html_parts.append(
-                f"<span title='{tip}' style='background:{bg};padding:2px 5px;border-radius:4px;"
-                f"color:#ffffff;font-weight:500;'>{html.escape(piece)}</span>"
-            )
-        else:
-            html_parts.append(html.escape(piece))
+    for _, row in words_df.iterrows():
+        w = str(row["word"])
+        val = float(row["delta_log_odds"])
+        alpha = min(0.78, 0.18 + 0.60 * (abs(val) / max_abs))
+        bg = f"rgba(220, 53, 69, {alpha:.2f})" if val > 0 else f"rgba(40, 167, 69, {alpha:.2f})"
+        tip = f"Δ log-odds: {val:+.4f} ({'Non-Factual' if val > 0 else 'Factual'})"
+        html_parts.append(
+            f"<span title='{tip}' style='background:{bg};padding:2px 6px;margin:2px;border-radius:4px;"
+            f"color:#ffffff;font-weight:500;display:inline-block;'>{html.escape(w)}</span>"
+        )
     return (
         "<div style='padding:12px 14px;border-radius:8px;background:#1a1d24;"
         "line-height:2.0;font-size:1.05rem;'>"
-        + "".join(html_parts)
+        + " ".join(html_parts)
         + "</div>"
     )
 
@@ -149,13 +152,6 @@ def load_sample_data():
     if SAMPLE_CSV_PATH.exists():
         return pd.read_csv(SAMPLE_CSV_PATH)
     return pd.DataFrame(columns=["id", "verifiable", "claim"])
-
-
-@st.cache_data
-def load_metrics():
-    if METRICS_JSON_PATH.exists():
-        return json.loads(METRICS_JSON_PATH.read_text())
-    return {}
 
 
 @st.cache_data
@@ -181,46 +177,6 @@ def load_holdout_predictions(size: str):
     return pd.DataFrame()
 
 
-def predict_sparse_with_contributions(pipe, claim: str):
-    tfidf = pipe.named_steps["tfidf"]
-    clf = pipe.named_steps["clf"]
-    X = tfidf.transform([claim])
-    pred = int(clf.predict(X)[0])
-    proba = clf.predict_proba(X)[0]
-
-    feature_names = np.array(tfidf.get_feature_names_out())
-    coefs = clf.coef_[0]
-    nz_indices = X.nonzero()[1]
-
-    contribs = []
-    for idx in nz_indices:
-        val = float(X[0, idx])
-        weight = float(coefs[idx])
-        contribs.append(
-            {
-                "token": feature_names[idx],
-                "tfidf": val,
-                "weight": weight,
-                "contribution": val * weight,
-            }
-        )
-    contribs_df = pd.DataFrame(contribs)
-    if not contribs_df.empty:
-        contribs_df = contribs_df.reindex(
-            contribs_df["contribution"].abs().sort_values(ascending=False).index
-        )
-    return pred, float(proba[0]), float(proba[1]), contribs_df
-
-
-def predict_svd(bundle, claim: str):
-    X = bundle["scaler"].transform(
-        bundle["svd"].transform(bundle["tfidf"].transform([claim]))
-    )
-    pred = int(bundle["clf"].predict(X)[0])
-    proba = bundle["clf"].predict_proba(X)[0]
-    return pred, float(proba[0]), float(proba[1])
-
-
 def show_image_if_exists(path: Path, caption: str):
     if path.exists():
         st.image(str(path), caption=caption, use_container_width=True)
@@ -232,6 +188,7 @@ def show_image_if_exists(path: Path, caption: str):
 with st.sidebar:
     st.title("23CSE301 Term Project")
     st.markdown("**FEVER Factual vs. Non-Factual Claim Classification**")
+    st.caption("Live Encoder: `sentence-t5-base` (768-dim)")
     st.divider()
     st.markdown(
         """
@@ -253,30 +210,29 @@ Dr. Debanjali Bhattacharya
 
 
 # Header
-st.title("🔍 FEVER Claim Verification")
+st.title("🔍 FEVER Claim Verification — Sentence-T5 Live Demo")
 st.caption(
-    "Factual vs. non-factual claim classification across 4k & 67k datasets, Normal vs. Cross-Fold Stacking "
-    "across 5 embedders, real-time claim inference with token-level explainability, EDA/separability, SHAP, and statistical validation."
+    "Factual vs. non-factual claim classification powered by Sentence-T5 (sentence-t5-base) across 4k & 67k datasets, "
+    "Normal vs. Cross-Fold Stacking across 5 embedders, live word-occlusion explainability, EDA/separability, and statistical validation."
 )
 
-tab_demo, tab_stacking, tab_stats, tab_eda, tab_shap = st.tabs(
+tab_demo, tab_stacking, tab_stats, tab_eda, tab_explain = st.tabs(
     [
-        "🚀 Claim Classifier",
+        "🚀 Sentence-T5 Classifier",
         "🏆 Stacking: 4k vs 67k (Normal & Cross-Fold)",
         "📈 Statistical Validation (4k & 67k)",
         "📊 EDA & Class Separability",
-        "🧠 Explainability (SHAP)",
+        "🧠 Explainability (Sentence-T5)",
     ]
 )
 
 # ==============================================================================
-# TAB 1: LIVE CLAIM DEMO
+# TAB 1: LIVE SENTENCE-T5 CLAIM DEMO
 # ==============================================================================
 with tab_demo:
-    sparse_pipe, svd_bundle = load_models()
+    encoder = load_t5_encoder()
+    bundle_67k, bundle_4k = load_t5_models()
     sample_df = load_sample_data()
-    metrics = load_metrics()
-    label_map = svd_bundle.get("label_map", {0: "factual", 1: "non-factual"})
 
     col_input, col_examples = st.columns([2, 1])
 
@@ -310,7 +266,7 @@ with tab_demo:
                 )
 
     with col_input:
-        st.subheader("Enter a Claim to Verify (Live TF-IDF Models)")
+        st.subheader("Enter a Claim to Verify (Live Sentence-T5 Models)")
         claim_text = st.text_area(
             "Claim text",
             value=st.session_state.get("claim_input", "Kurupt is a priest."),
@@ -322,61 +278,70 @@ with tab_demo:
             st.info(f"**Ground-truth FEVER label:** `{true_label}`")
 
     if claim_text.strip():
-        pred_s, p_fact_s, p_non_s, contribs_df = predict_sparse_with_contributions(
-            sparse_pipe, claim_text
-        )
-        pred_d, p_fact_d, p_non_d = predict_svd(svd_bundle, claim_text)
+        vec = encoder.encode([claim_text.strip()], normalize_embeddings=False, show_progress_bar=False)[0]
+        res_67k = predict_t5_from_vec(bundle_67k, vec)
+        res_4k = predict_t5_from_vec(bundle_4k, vec)
+        m67 = bundle_67k.get("metrics", {})
+        m4 = bundle_4k.get("metrics", {})
 
         st.divider()
-        st.subheader("Model Predictions (TF-IDF & TruncatedSVD Baselines)")
+        st.subheader("Live Model Predictions (Sentence-T5-base, 768-dim)")
         c1, c2 = st.columns(2)
 
         with c1:
-            st.markdown("#### 1. TF-IDF (8k n-grams) + Logistic Regression")
-            if pred_s == 0:
-                st.success(f"**Prediction: FACTUAL** (Confidence: {p_fact_s:.1%})")
+            st.markdown("#### 1. Sentence-T5 (67k) + Logistic Regression")
+            if res_67k["pred"] == 0:
+                st.success(f"**Prediction: FACTUAL** (Confidence: {res_67k['p_factual']:.1%})")
             else:
-                st.error(f"**Prediction: NON-FACTUAL** (Confidence: {p_non_s:.1%})")
-            st.progress(p_non_s, text=f"P(non-factual) = {p_non_s:.4f}  |  P(factual) = {p_fact_s:.4f}")
-            if metrics:
-                st.caption(
-                    f"Test Acc: {metrics.get('test_accuracy', 0):.2%} | "
-                    f"Macro-F1: {metrics.get('test_f1_macro', 0):.4f} | "
-                    f"ROC-AUC: {metrics.get('test_roc_auc', 0):.4f}"
-                )
+                st.error(f"**Prediction: NON-FACTUAL** (Confidence: {res_67k['p_nonfactual']:.1%})")
+            st.progress(
+                res_67k["p_nonfactual"],
+                text=f"P(non-factual) = {res_67k['p_nonfactual']:.4f}  |  P(factual) = {res_67k['p_factual']:.4f}",
+            )
+            st.caption(
+                f"67k Holdout Acc: {m67.get('test_accuracy', 0):.2%} | "
+                f"Macro-F1: {m67.get('test_f1_macro', 0):.4f} | "
+                f"ROC-AUC: {m67.get('test_roc_auc', 0):.4f}"
+            )
 
         with c2:
-            st.markdown("#### 2. TF-IDF + TruncatedSVD (500d) + Logistic Regression")
-            if pred_d == 0:
-                st.success(f"**Prediction: FACTUAL** (Confidence: {p_fact_d:.1%})")
+            st.markdown("#### 2. Sentence-T5 (4k) + Logistic Regression")
+            if res_4k["pred"] == 0:
+                st.success(f"**Prediction: FACTUAL** (Confidence: {res_4k['p_factual']:.1%})")
             else:
-                st.error(f"**Prediction: NON-FACTUAL** (Confidence: {p_non_d:.1%})")
-            st.progress(p_non_d, text=f"P(non-factual) = {p_non_d:.4f}  |  P(factual) = {p_fact_d:.4f}")
-            if metrics:
-                st.caption(
-                    f"Test Acc: {metrics.get('svd500_test_accuracy', 0):.2%} | "
-                    f"Macro-F1: {metrics.get('svd500_test_f1_macro', 0):.4f} | "
-                    f"ROC-AUC: {metrics.get('svd500_test_roc_auc', 0):.4f}"
-                )
+                st.error(f"**Prediction: NON-FACTUAL** (Confidence: {res_4k['p_nonfactual']:.1%})")
+            st.progress(
+                res_4k["p_nonfactual"],
+                text=f"P(non-factual) = {res_4k['p_nonfactual']:.4f}  |  P(factual) = {res_4k['p_factual']:.4f}",
+            )
+            st.caption(
+                f"4k Holdout Acc: {m4.get('test_accuracy', 0):.2%} | "
+                f"Macro-F1: {m4.get('test_f1_macro', 0):.4f} | "
+                f"ROC-AUC: {m4.get('test_roc_auc', 0):.4f}"
+            )
 
         st.divider()
-        st.subheader("Live Token-Level Explanation (Linear Log-Odds Contributions)")
-        if contribs_df.empty:
-            st.warning("No vocabulary tokens matched this claim in the TF-IDF vectorizer.")
-        else:
-            top_k = contribs_df.head(12).iloc[::-1]
+        st.subheader("Live Word-Level Explanation (67k Sentence-T5 Leave-One-Word-Out)")
+        words_df, sorted_df = compute_t5_word_occlusion(encoder, bundle_67k, claim_text.strip(), full_vec=vec)
+        if sorted_df is not None and not sorted_df.empty:
+            st.markdown(
+                "**Word-by-Word Impact** *(Green = pushes FACTUAL, Red = pushes NON-FACTUAL)*:"
+            )
+            st.markdown(render_highlighted_claim_t5(words_df), unsafe_allow_html=True)
+
+            top_k = sorted_df.head(12).iloc[::-1]
             fig, ax = plt.subplots(figsize=(8, max(2.8, 0.35 * len(top_k))))
-            colors = ["#d9534f" if v > 0 else "#2e8b57" for v in top_k["contribution"]]
-            ax.barh(top_k["token"], top_k["contribution"], color=colors)
+            colors = ["#d9534f" if v > 0 else "#2e8b57" for v in top_k["delta_log_odds"]]
+            ax.barh(top_k["word"], top_k["delta_log_odds"], color=colors)
             ax.axvline(0, color="black", linewidth=0.8)
-            ax.set_xlabel("Log-odds contribution  (← Factual  |  Non-Factual →)")
-            ax.set_title("Top Contributing Words / Bigrams in This Claim")
+            ax.set_xlabel("Δ Log-odds when word is included  (← Factual  |  Non-Factual →)")
+            ax.set_title("Top Contributing Words (Sentence-T5 67k Occlusion)")
             plt.tight_layout()
             st.pyplot(fig)
             plt.close(fig)
 
-            with st.expander("View exact token weights table"):
-                st.dataframe(contribs_df, use_container_width=True, hide_index=True)
+            with st.expander("View exact word-occlusion table"):
+                st.dataframe(sorted_df, use_container_width=True, hide_index=True)
 
     st.divider()
     st.subheader("🔎 Explore Real Stacking Holdout Predictions (Sentence-T5 Cross-Fold)")
@@ -431,7 +396,6 @@ with tab_stacking:
 
         filtered = best_df[best_df["size"].isin(size_sel) & best_df["method"].isin(method_sel)].copy()
 
-        # Grouped bar charts: 4k and 67k side by side
         chart_cols = st.columns(len(size_sel) if size_sel else 1)
         for idx, sz in enumerate(size_sel):
             sub = filtered[filtered["size"] == sz]
@@ -618,61 +582,67 @@ with tab_eda:
         show_image_if_exists(COURSE_FIG_DIR / "separability_lda1d.png", "LDA 1D Class Separability")
 
 # ==============================================================================
-# TAB 5: EXPLAINABILITY (SHAP) — LIVE FOR ANY WORDS (4k & 67k)
+# TAB 5: EXPLAINABILITY (LIVE SENTENCE-T5 OCCLUSION: 4k vs 67k)
 # ==============================================================================
-with tab_shap:
-    st.subheader("🧠 Interactive Live SHAP Explainability — Any Claim / Words (4k vs 67k)")
+with tab_explain:
+    st.subheader("🧠 Interactive Live Sentence-T5 Explainability — 4k vs 67k")
     st.caption(
-        "Type any claim or words below to see exact LinearSHAP values "
-        "(φᵢ = wᵢ(xᵢ − E[xᵢ])) for BOTH the 4k and 67k models side-by-side. "
-        "Green = pushes toward FACTUAL, Red = pushes toward NON-FACTUAL."
+        "Type any claim below to compute live Leave-One-Word-Out attribution on Sentence-T5 embeddings "
+        "for BOTH the 4k and 67k models side-by-side. Green = pushes toward FACTUAL, Red = pushes toward NON-FACTUAL."
     )
 
-    pipe_4k, bg_4k, bundle_67k = load_shap_models()
-    sample_df_shap = load_sample_data()
+    encoder_ex = load_t5_encoder()
+    bundle_67k_ex, bundle_4k_ex = load_t5_models()
+    sample_df_ex = load_sample_data()
 
     sc1, sc2 = st.columns([3, 1])
     with sc2:
-        if st.button("🎲 Random FEVER Claim", key="shap_rand_btn", use_container_width=True):
-            if not sample_df_shap.empty:
-                row = sample_df_shap.sample(1).iloc[0]
-                st.session_state["shap_claim_input"] = row["claim"]
-        if st.button("📋 Use Claim from Classifier Tab", key="shap_sync_btn", use_container_width=True):
-            st.session_state["shap_claim_input"] = st.session_state.get(
+        if st.button("🎲 Random FEVER Claim", key="ex_rand_btn", use_container_width=True):
+            if not sample_df_ex.empty:
+                row = sample_df_ex.sample(1).iloc[0]
+                st.session_state["ex_claim_input"] = row["claim"]
+        if st.button("📋 Use Claim from Classifier Tab", key="ex_sync_btn", use_container_width=True):
+            st.session_state["ex_claim_input"] = st.session_state.get(
                 "claim_input", "Kurupt is a priest."
             )
 
     with sc1:
-        shap_text = st.text_area(
-            "Enter any claim or words to explain with SHAP",
+        ex_text = st.text_area(
+            "Enter any claim to explain with Sentence-T5",
             value=st.session_state.get(
-                "shap_claim_input",
+                "ex_claim_input",
                 "Jeff Goldblum has received nominations for anything except an Emmy.",
             ),
             height=90,
         )
 
-    if shap_text.strip() and bg_4k is not None and bundle_67k is not None:
-        res_4k = compute_linear_shap(pipe_4k, bg_4k["mean_x"], bg_4k["base_value"], shap_text)
-        res_67k = compute_linear_shap(
-            bundle_67k["pipe"], bundle_67k["mean_x"], bundle_67k["base_value"], shap_text
-        )
-        m67 = bundle_67k.get("metrics", {})
+    if ex_text.strip():
+        vec_ex = encoder_ex.encode([ex_text.strip()], normalize_embeddings=False, show_progress_bar=False)[0]
+        res_4k_ex = predict_t5_from_vec(bundle_4k_ex, vec_ex)
+        res_67k_ex = predict_t5_from_vec(bundle_67k_ex, vec_ex)
+        w4_df, w4_sorted = compute_t5_word_occlusion(encoder_ex, bundle_4k_ex, ex_text.strip(), full_vec=vec_ex)
+        w67_df, w67_sorted = compute_t5_word_occlusion(encoder_ex, bundle_67k_ex, ex_text.strip(), full_vec=vec_ex)
+
+        m4_ex = bundle_4k_ex.get("metrics", {})
+        m67_ex = bundle_67k_ex.get("metrics", {})
 
         col_4k, col_67k = st.columns(2)
-
-        for col, title, res, subtitle in [
+        for col, title, res, w_df, w_sorted, subtitle in [
             (
                 col_4k,
-                "4k Model — Live SHAP (n_train=2,560 | 4,656 vocab)",
-                res_4k,
-                "4k Test Acc: 55.75% | ROC-AUC: 0.6007",
+                "4k Sentence-T5 Model (n_train=3,200 | 768-dim)",
+                res_4k_ex,
+                w4_df,
+                w4_sorted,
+                f"4k Holdout Acc: {m4_ex.get('test_accuracy', 0):.2%} | ROC-AUC: {m4_ex.get('test_roc_auc', 0):.4f}",
             ),
             (
                 col_67k,
-                "67k Model — Live SHAP (n_train=53,707 | 20,000 vocab)",
-                res_67k,
-                f"67k Test Acc: {m67.get('test_accuracy', 0):.2%} | ROC-AUC: {m67.get('test_roc_auc', 0):.4f}",
+                "67k Sentence-T5 Model (n_train=53,707 | 768-dim)",
+                res_67k_ex,
+                w67_df,
+                w67_sorted,
+                f"67k Holdout Acc: {m67_ex.get('test_accuracy', 0):.2%} | ROC-AUC: {m67_ex.get('test_roc_auc', 0):.4f}",
             ),
         ]:
             with col:
@@ -680,69 +650,30 @@ with tab_shap:
                 st.caption(subtitle)
                 if res["pred"] == 0:
                     st.success(
-                        f"**FACTUAL** — P(factual) = {res['p_factual']:.1%}  |  "
-                        f"Base E[f(x)] = {res['base_value']:+.3f} → f(x) = {res['log_odds']:+.3f}"
+                        f"**FACTUAL** — P(factual) = {res['p_factual']:.1%}  |  f(x) = {res['log_odds']:+.3f}"
                     )
                 else:
                     st.error(
-                        f"**NON-FACTUAL** — P(non-factual) = {res['p_nonfactual']:.1%}  |  "
-                        f"Base E[f(x)] = {res['base_value']:+.3f} → f(x) = {res['log_odds']:+.3f}"
+                        f"**NON-FACTUAL** — P(non-factual) = {res['p_nonfactual']:.1%}  |  f(x) = {res['log_odds']:+.3f}"
                     )
 
-                st.markdown("**Word-by-Word SHAP Highlight** *(Green = Factual, Red = Non-Factual)*:")
-                st.markdown(render_highlighted_claim(shap_text, res["shap_df"]), unsafe_allow_html=True)
+                st.markdown("**Word-by-Word Highlight** *(Green = Factual, Red = Non-Factual)*:")
+                st.markdown(render_highlighted_claim_t5(w_df), unsafe_allow_html=True)
 
-                sdf = res["shap_df"]
-                if sdf.empty:
-                    st.warning("No tokens from this input matched the model vocabulary.")
-                else:
-                    top_k = sdf.head(12).iloc[::-1]
+                if w_sorted is not None and not w_sorted.empty:
+                    top_k = w_sorted.head(12).iloc[::-1]
                     fig, ax = plt.subplots(figsize=(6.5, max(2.8, 0.36 * len(top_k))))
-                    colors = ["#d9534f" if v > 0 else "#2e8b57" for v in top_k["shap_value"]]
-                    ax.barh(top_k["word / n-gram"], top_k["shap_value"], color=colors)
+                    colors = ["#d9534f" if v > 0 else "#2e8b57" for v in top_k["delta_log_odds"]]
+                    ax.barh(top_k["word"], top_k["delta_log_odds"], color=colors)
                     ax.axvline(0, color="black", linewidth=0.9)
-                    ax.set_xlabel("SHAP value  (← Pushes FACTUAL  |  Pushes NON-FACTUAL →)")
-                    ax.set_title("Top Word / Bigram SHAP Contributions")
+                    ax.set_xlabel("Δ Log-odds  (← Pushes FACTUAL  |  Pushes NON-FACTUAL →)")
+                    ax.set_title("Top Word Contributions (Sentence-T5 Occlusion)")
                     plt.tight_layout()
                     st.pyplot(fig)
                     plt.close(fig)
 
-                    with st.expander("View exact SHAP values table"):
-                        st.dataframe(sdf, use_container_width=True, hide_index=True)
-
-        st.divider()
-        st.subheader("🔎 Single Word / Bigram Global Lookup (4k vs 67k)")
-        lookup_word = st.text_input(
-            "Type any word or 2-word phrase to check its learned direction in 4k & 67k",
-            placeholder="e.g. born, only, not, film, american, died, was",
-        ).strip().lower()
-        if lookup_word:
-            rows_lookup = []
-            for label_name, pipe_obj in [("4k Model", pipe_4k), ("67k Model", bundle_67k["pipe"])]:
-                vocab = pipe_obj.named_steps["tfidf"].vocabulary_
-                w_vec = pipe_obj.named_steps["clf"].coef_[0]
-                if lookup_word in vocab:
-                    wt = float(w_vec[vocab[lookup_word]])
-                    rows_lookup.append(
-                        {
-                            "Model": label_name,
-                            "Token": lookup_word,
-                            "In Vocabulary": "Yes",
-                            "Learned Weight": round(wt, 4),
-                            "Effect": "Pushes NON-FACTUAL (+)" if wt > 0 else "Pushes FACTUAL (-)",
-                        }
-                    )
-                else:
-                    rows_lookup.append(
-                        {
-                            "Model": label_name,
-                            "Token": lookup_word,
-                            "In Vocabulary": "No (OOV)",
-                            "Learned Weight": None,
-                            "Effect": "Not in vocabulary",
-                        }
-                    )
-            st.dataframe(pd.DataFrame(rows_lookup), use_container_width=True, hide_index=True)
+                    with st.expander("View exact word-occlusion values"):
+                        st.dataframe(w_sorted, use_container_width=True, hide_index=True)
 
     with st.expander("📄 Reference Static SHAP Figures from Course Report"):
         s1, s2 = st.columns(2)

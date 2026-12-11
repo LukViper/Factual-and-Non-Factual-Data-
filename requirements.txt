@@ -10,3 +10,6 @@ catboost
 torch
 transformers
 sentence-transformers
+streamlit
+matplotlib
+joblib
